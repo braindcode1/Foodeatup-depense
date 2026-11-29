@@ -6,6 +6,7 @@ import 'package:foodeatup_depense/app/session.dart';
 import 'package:foodeatup_depense/core/secure_store.dart';
 import 'package:foodeatup_depense/data/expenses_api.dart';
 import 'package:foodeatup_depense/data/expenses_api_demo.dart';
+import 'package:foodeatup_depense/features/scanner/lot_factures.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -48,7 +49,16 @@ void main() {
     // Écran haut : tout l'accueil est construit sans faire défiler.
     t.view.physicalSize = const Size(1170, 9000);
     await t.pumpAndSettle();
-    for (final titre in ['Échéances', 'Sur 6 mois', 'Par fournisseur', 'Par catégorie', 'Dernières dépenses']) {
+    for (final titre in [
+      'Échéances',
+      'Sur 6 mois',
+      'Achats et ventes',
+      'Hausses de prix',
+      'TVA déductible',
+      'Par fournisseur',
+      'Par catégorie',
+      'Dernières dépenses',
+    ]) {
       expect(find.text(titre), findsOneWidget, reason: titre);
     }
   });
@@ -79,6 +89,33 @@ void main() {
     await go(t, c, '/review', extra: preview);
     expect(find.text('Vérifier la facture'), findsOneWidget);
     expect(find.text('Courgettes'), findsOneWidget);
+  });
+
+  testWidgets('pile de factures : une par une, puis passer', (t) async {
+    final c = await start(t);
+    await go(t, c, '/scan');
+    await t.tap(find.text('Plusieurs factures'));
+    await t.pumpAndSettle();
+    expect(find.text('Facture suivante'), findsOneWidget);
+    final api = c.read(apiProvider) as ExpensesApiDemo;
+    final previews = await t.runAsync(
+      () async => [
+        await api.scanInvoice(const [
+          InvoicePage(bytes: [1], isPdf: false),
+        ]),
+        await api.scanInvoice(const [
+          InvoicePage(bytes: [2], isPdf: false),
+        ]),
+      ],
+    );
+    c.read(lotFacturesProvider.notifier).commencer(previews!);
+    await go(t, c, '/review', extra: previews.first);
+    expect(find.text('Facture 1 sur 2'), findsOneWidget);
+    expect(find.text('Enregistrer et suivante'), findsOneWidget);
+    await t.tap(find.text('Passer'));
+    await t.pumpAndSettle();
+    expect(find.text('Facture 2 sur 2'), findsOneWidget);
+    expect(find.text('Enregistrer la dépense'), findsOneWidget);
   });
 
   testWidgets('fournisseurs et fiche', (t) async {

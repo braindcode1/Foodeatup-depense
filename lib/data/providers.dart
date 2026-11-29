@@ -2,7 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app/session.dart';
 import '../core/format.dart';
+import '../core/reminders.dart';
+import '../core/secure_store.dart';
 import 'expenses_api.dart';
+import 'insights.dart';
 import 'models.dart';
 
 /// Lecture depuis le serveur, relue après chaque écriture (`dataVersionProvider`).
@@ -54,6 +57,10 @@ final unpaidProvider = FutureProvider.autoDispose<List<ExpenseRow>>(
   (ref) => _read(ref, (a) async => (await a.listExpenses(const ExpenseFilter(status: ExpenseStatus.enAttente), limit: 50)).items),
 );
 
+final priceAlertsProvider = FutureProvider.autoDispose<List<PriceAlert>>((ref) => _read(ref, (a) => a.priceAlerts()));
+
+final salesRatioProvider = FutureProvider.autoDispose.family<SalesRatio, String>((ref, month) => _read(ref, (a) => a.salesRatio(month)));
+
 final latestExpensesProvider = FutureProvider.autoDispose<List<ExpenseRow>>(
   (ref) => _read(ref, (a) async => (await a.listExpenses(const ExpenseFilter(), limit: 3)).items),
 );
@@ -82,3 +89,18 @@ final categoryIndexProvider = Provider<Map<String, Category>>((ref) {
 });
 
 final accountantCheckProvider = FutureProvider.autoDispose.family<AccountantCheck, String>((ref, month) => _read(ref, (a) => a.checkForAccountant(month)));
+
+final reminderProvider = Provider<ReminderScheduler>((ref) => LocalReminderScheduler());
+
+/// Reprogramme les rappels des échéances quand les factures à payer sont relues.
+/// Jamais en mode démo (données fictives), ni si la personne les a coupés dans les Réglages.
+final reminderSyncProvider = FutureProvider.autoDispose<int>((ref) async {
+  final session = ref.watch(sessionProvider).value;
+  final scheduler = ref.watch(reminderProvider);
+  final off = await ref.read(storeProvider).read(StoreKeys.remindersOff) == '1';
+  if (session == null || session.step != SessionStep.ready || session.demo || off) {
+    await scheduler.cancelAll();
+    return 0;
+  }
+  return scheduler.sync(await ref.watch(unpaidProvider.future));
+});

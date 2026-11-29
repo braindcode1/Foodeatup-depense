@@ -46,4 +46,5 @@ class StoreKeys {
   static const establishmentId = 'establishment_id';
   static const establishmentName = 'establishment_name';
   static const demo = 'demo_mode';
+  static const remindersOff = 'reminders_off';
 }

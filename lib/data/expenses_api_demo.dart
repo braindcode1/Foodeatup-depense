@@ -1,6 +1,7 @@
 import '../core/format.dart';
 import '../core/mcp_error.dart';
 import 'expenses_api.dart';
+import 'insights.dart';
 import 'models.dart';
 
 /// Mode démo : données FICTIVES (restaurant « Le Bistrot du Marché »), gardées en mémoire, jamais
@@ -92,6 +93,7 @@ class ExpensesApiDemo implements ExpensesApi {
     }
 
     const tomates = ExpenseItem(name: 'Tomates grappe', quantity: 12, unit: 'kg', unitPrice: 2.4, taxRate: 5.5, totalHt: 28.8);
+    const tomatesAvant = ExpenseItem(name: 'Tomates grappe', quantity: 12, unit: 'kg', unitPrice: 2.0, taxRate: 5.5, totalHt: 24);
     const farine = ExpenseItem(name: 'Farine T55', quantity: 25, unit: 'kg', unitPrice: 0.9, taxRate: 5.5, totalHt: 22.5);
     const vin = ExpenseItem(name: 'Côtes du Rhône', quantity: 24, unit: 'bt', unitPrice: 6.2, taxRate: 20, totalHt: 148.8, category: 'boissons');
     const boites = ExpenseItem(name: 'Boîtes kraft', quantity: 4, unit: 'colis', unitPrice: 18, taxRate: 20, totalHt: 72, category: 'emballages');
@@ -101,7 +103,7 @@ class ExpensesApiDemo implements ExpensesApi {
       e(2, 'DEP-2026-0102', 2, 'ingredients', _d(4), ExpenseStatus.enAttente, [tomates], receipt: false, due: _d(20), ref: 'P-118'),
       e(3, 'DEP-2026-0103', 3, 'boissons', _d(6), ExpenseStatus.enAttente, [vin], due: _d(28), ref: 'C-44'),
       e(4, 'DEP-2026-0104', 4, 'Divers', _d(8), ExpenseStatus.payee, [elec], paid: _d(10), pm: PaymentMethod.virement, ref: 'E-2211'),
-      e(5, 'DEP-2026-0091', 1, 'ingredients', _d(15, -1), ExpenseStatus.payee, [farine, tomates], paid: _d(16, -1), pm: PaymentMethod.carte),
+      e(5, 'DEP-2026-0091', 1, 'ingredients', _d(15, -1), ExpenseStatus.payee, [farine], paid: _d(16, -1), pm: PaymentMethod.carte),
       e(6, 'DEP-2026-0092', 3, 'boissons', _d(20, -1), ExpenseStatus.enAttente, [vin], due: _d(1), ref: 'C-31'),
       e(7, 'DEP-2026-0093', 4, 'energie', _d(9, -1), ExpenseStatus.payee, [elec], paid: _d(12, -1), pm: PaymentMethod.virement),
       for (final (k, m) in const [(0, -2), (1, -3), (2, -4), (3, -5)]) ...[
@@ -123,7 +125,7 @@ class ExpensesApiDemo implements ExpensesApi {
           'ingredients',
           _d(12, m),
           ExpenseStatus.payee,
-          [tomates, if (k < 2) tomates],
+          [tomatesAvant, if (k < 2) tomatesAvant],
           paid: _d(14, m),
           pm: PaymentMethod.virement,
         ),
@@ -227,6 +229,81 @@ class ExpensesApiDemo implements ExpensesApi {
       toPayTtc: _r(list.where((e) => e.status == ExpenseStatus.enAttente).fold(0, (s, e) => s + e.total)),
       missingReceipts: list.where((e) => !e.hasReceipt).length,
       groups: gl,
+      vat: _vat(list),
+    );
+  }
+
+  VatSummary _vat(List<ExpenseDetail> list) {
+    final base = <double, double>{};
+    for (final e in list) {
+      for (final i in e.items) {
+        base[i.taxRate] = (base[i.taxRate] ?? 0) + i.totalHt;
+      }
+    }
+    final rates = base.keys.toList()..sort((a, b) => b.compareTo(a));
+    final lines = [for (final r in rates) VatLine(rate: r, baseHt: _r(base[r]!), vat: _r(base[r]! * r / 100))];
+    return VatSummary(
+      lines: lines,
+      total: _r(lines.fold(0, (s, l) => s + l.vat)),
+      notAttached: _r(list.where((e) => !e.hasReceipt).fold(0, (s, e) => s + e.tax)),
+    );
+  }
+
+  @override
+  Future<List<PriceAlert>> priceAlerts({int months = 6, double thresholdPct = 5}) {
+    final sorted = [..._expenses]..sort((a, b) => (a.purchaseDate ?? '').compareTo(b.purchaseDate ?? ''));
+    final last = <String, (ExpenseDetail, ExpenseItem)>{};
+    final prev = <String, (ExpenseDetail, ExpenseItem)>{};
+    for (final e in sorted) {
+      for (final i in e.items) {
+        final k = '${e.supplierId}|${i.name.toLowerCase()}|${i.unit}';
+        if (last[k] != null && last[k]!.$1.id != e.id) prev[k] = last[k]!;
+        last[k] = (e, i);
+      }
+    }
+    final out = <PriceAlert>[];
+    for (final k in prev.keys) {
+      final (pe, pi) = prev[k]!;
+      final (le, li) = last[k]!;
+      final pct = _r((li.unitPrice - pi.unitPrice) / pi.unitPrice * 100);
+      if (pct < thresholdPct) continue;
+      out.add(
+        PriceAlert(
+          product: li.name,
+          unit: li.unit,
+          supplierId: le.supplierId ?? 0,
+          supplierName: le.supplierName ?? '',
+          before: pi.unitPrice,
+          after: li.unitPrice,
+          beforeDate: pe.purchaseDate,
+          afterDate: le.purchaseDate,
+          changePct: pct,
+          impact: _r((li.unitPrice - pi.unitPrice) * li.quantity),
+          expenseId: le.id,
+        ),
+      );
+    }
+    return _wait(out..sort((a, b) => b.changePct.compareTo(a.changePct)));
+  }
+
+  @override
+  Future<SalesRatio> salesRatio(String month) {
+    // Ventes FICTIVES de la démo : 4 200 € HT ce mois-ci, 3 900 € HT le mois précédent.
+    double achats(String m, {bool matiere = false}) => _expenses
+        .where((e) => (e.purchaseDate ?? '').startsWith(m) && (!matiere || const ['ingredients', 'boissons', 'emballages'].contains(e.category)))
+        .fold(0, (s, e) => s + e.subtotal);
+    const ventes = 4200.0, ventesAvant = 3900.0;
+    final avant = Fmt.moisPrecedent(month);
+    return _wait(
+      SalesRatio(
+        salesHt: ventes,
+        purchasesHt: _r(achats(month)),
+        foodPurchasesHt: _r(achats(month, matiere: true)),
+        purchasesPct: _r(achats(month) / ventes * 100),
+        foodPct: _r(achats(month, matiere: true) / ventes * 100),
+        previousPurchasesPct: _r(achats(avant) / ventesAvant * 100),
+        previousFoodPct: _r(achats(avant, matiere: true) / ventesAvant * 100),
+      ),
     );
   }
 

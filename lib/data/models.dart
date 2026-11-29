@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../core/format.dart';
+import 'insights.dart';
 
 part 'models.freezed.dart';
 
@@ -232,6 +233,7 @@ abstract class ExpenseStats with _$ExpenseStats {
     required double toPayTtc,
     required int missingReceipts,
     required List<StatsGroup> groups,
+    VatSummary? vat,
   }) = _ExpenseStats;
 
   factory ExpenseStats.fromJson(Map<String, dynamic> j) {
@@ -245,6 +247,7 @@ abstract class ExpenseStats with _$ExpenseStats {
       toPayTtc: toDouble0(t['a_payer_ttc']),
       missingReceipts: toInt(t['factures_manquantes']) ?? 0,
       groups: toMapList(j['groupes']).map(StatsGroup.fromJson).toList(),
+      vat: VatSummary.fromJson(j['tva_par_taux']),
     );
   }
 }

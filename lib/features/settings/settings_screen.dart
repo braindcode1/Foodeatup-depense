@@ -5,6 +5,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../app/session.dart';
 import '../../app/theme.dart';
 import '../../core/config.dart';
+import '../../core/secure_store.dart';
+import '../../data/providers.dart';
 import '../../widgets/common.dart';
 
 /// Réglages : restaurant, déconnexion, confidentialité, suppression du compte.
@@ -43,6 +45,7 @@ class SettingsScreen extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             child: Column(
               children: [
+                if (!demo) const _RappelsEcheances(),
                 if (!demo)
                   ListTile(
                     leading: const Icon(Icons.storefront_outlined),
@@ -88,4 +91,40 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Rappel la veille d'une échéance, à 9 h. Notification de l'appareil : aucun service extérieur.
+class _RappelsEcheances extends ConsumerStatefulWidget {
+  const _RappelsEcheances();
+
+  @override
+  ConsumerState<_RappelsEcheances> createState() => _RappelsEcheancesState();
+}
+
+class _RappelsEcheancesState extends ConsumerState<_RappelsEcheances> {
+  bool? _on;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(storeProvider).read(StoreKeys.remindersOff).then((v) {
+      if (mounted) setState(() => _on = v != '1');
+    });
+  }
+
+  Future<void> _set(bool v) async {
+    setState(() => _on = v);
+    if (v) await ref.read(reminderProvider).askPermission();
+    await ref.read(storeProvider).write(StoreKeys.remindersOff, v ? '0' : '1');
+    ref.invalidate(reminderSyncProvider);
+  }
+
+  @override
+  Widget build(BuildContext context) => SwitchListTile(
+    secondary: const Icon(Icons.notifications_active_outlined),
+    title: const Text('Rappel la veille des échéances'),
+    subtitle: const Text('Une notification à 9 h, la veille de chaque facture à payer.'),
+    value: _on ?? true,
+    onChanged: _on == null ? null : _set,
+  );
 }

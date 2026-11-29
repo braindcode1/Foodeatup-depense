@@ -1,3 +1,4 @@
+import 'insights.dart';
 import 'models.dart';
 
 /// Filtres de la liste des dépenses (`list_expenses`).
@@ -54,6 +55,8 @@ abstract class ExpensesApi {
   /// Même calcul que [stats], sur une période libre (366 jours au plus) : sert la courbe sur 6 mois.
   Future<ExpenseStats> statsRange({required String dateFrom, required String dateTo, String groupBy = 'month'});
   Future<String> receiptLink(int expenseId);
+  Future<List<PriceAlert>> priceAlerts({int months = 6, double thresholdPct = 5});
+  Future<SalesRatio> salesRatio(String month);
   Future<WriteResult> attachReceipt(int expenseId, {List<InvoicePage>? pages, String? scanId, bool confirm = false});
   Future<WriteResult> updateExpense(int id, Map<String, dynamic> changes, {bool confirm = false});
   Future<WriteResult> deleteExpense(int id, {bool confirm = false});

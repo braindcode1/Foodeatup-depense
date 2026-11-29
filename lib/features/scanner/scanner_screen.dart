@@ -9,7 +9,9 @@ import '../../app/theme.dart';
 import '../../core/config.dart';
 import '../../core/photos.dart';
 import '../../data/expenses_api.dart';
+import '../../data/models.dart';
 import '../../widgets/common.dart';
+import 'lot_factures.dart';
 
 /// 03 — Scanner : une photo par page (6 au plus) ou un PDF, puis `scan_expense_invoice`.
 /// Rien n'est enregistré à cette étape.
@@ -23,6 +25,13 @@ class ScannerScreen extends ConsumerStatefulWidget {
 class _ScannerScreenState extends ConsumerState<ScannerScreen> {
   final _pages = <InvoicePage>[];
   bool _reading = false;
+
+  /// Mode « plusieurs factures » : chaque facture terminée attend ici d'être lue.
+  bool _pile = false;
+  final _lot = <List<InvoicePage>>[];
+  int _lues = 0;
+
+  int get _nbFactures => _lot.length + (_pages.isEmpty ? 0 : 1);
 
   bool get _hasPdf => _pages.any((p) => p.isPdf);
   bool get _full => _hasPdf || _pages.length >= AppConfig.maxPages;
@@ -45,6 +54,43 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
     }
   }
 
+  void _factureSuivante() => setState(() {
+    _lot.add(List.of(_pages));
+    _pages.clear();
+  });
+
+  /// Lit chaque facture de la pile l'une après l'autre, puis ouvre la première à vérifier.
+  Future<void> _readPile() async {
+    final groupes = [..._lot, if (_pages.isNotEmpty) List.of(_pages)];
+    setState(() {
+      _reading = true;
+      _lues = 0;
+    });
+    final previews = <ScanPreview>[];
+    var echecs = 0;
+    try {
+      for (final g in groupes) {
+        try {
+          previews.add(await ref.read(apiProvider).scanInvoice(g));
+        } catch (e) {
+          await ref.read(sessionProvider.notifier).onError(e);
+          echecs++;
+        }
+        if (mounted) setState(() => _lues++);
+      }
+      if (!mounted) return;
+      if (previews.isEmpty) {
+        toast(context, 'Aucune facture n\'a pu être lue. Reprenez les photos.', error: true);
+        return;
+      }
+      ref.read(lotFacturesProvider.notifier).commencer(previews, echecs: echecs);
+      if (echecs > 0) toast(context, '$echecs facture${echecs > 1 ? 's' : ''} non lue${echecs > 1 ? 's' : ''} : à reprendre ensuite.', error: true);
+      context.pushReplacement('/review', extra: previews.first);
+    } finally {
+      if (mounted) setState(() => _reading = false);
+    }
+  }
+
   Future<void> _read() async {
     setState(() => _reading = true);
     try {
@@ -63,13 +109,38 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: C.scanner,
-      appBar: AppBar(backgroundColor: C.scanner, foregroundColor: Colors.white, title: const Text('Scanner une facture')),
+      appBar: AppBar(backgroundColor: C.scanner, foregroundColor: Colors.white, title: Text(_pile ? 'Scanner une pile' : 'Scanner une facture')),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              SegmentedButton<bool>(
+                style: SegmentedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  selectedForegroundColor: C.ink,
+                  selectedBackgroundColor: C.accent,
+                  side: const BorderSide(color: Colors.white24),
+                ),
+                segments: const [
+                  ButtonSegment(value: false, label: Text('Une facture')),
+                  ButtonSegment(value: true, label: Text('Plusieurs factures')),
+                ],
+                selected: {_pile},
+                onSelectionChanged: _reading || _lot.isNotEmpty ? null : (v) => setState(() => _pile = v.first),
+              ),
+              if (_pile) ...[
+                const SizedBox(height: 10),
+                Text(
+                  _lot.isEmpty
+                      ? 'Photographiez la première facture, puis touchez « Facture suivante » avant la suivante.'
+                      : '${_lot.length} facture${_lot.length > 1 ? 's' : ''} prête${_lot.length > 1 ? 's' : ''} · facture ${_lot.length + 1} en cours',
+                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+              const SizedBox(height: 12),
               Expanded(
                 child: _pages.isEmpty
                     ? _Frame(onCamera: () => _add((p) async => [?await p.camera()]))
@@ -109,14 +180,30 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
                   ),
                 ],
               ),
+              if (_pile) ...[
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.white,
+                    side: const BorderSide(color: Colors.white24),
+                  ),
+                  onPressed: _pages.isEmpty || _reading || _nbFactures >= AppConfig.maxFacturesLot ? null : _factureSuivante,
+                  icon: const Icon(Icons.post_add_rounded),
+                  label: Text(_nbFactures >= AppConfig.maxFacturesLot ? '${AppConfig.maxFacturesLot} factures au plus' : 'Facture suivante'),
+                ),
+              ],
               const SizedBox(height: 16),
               FilledButton.icon(
                 style: FilledButton.styleFrom(backgroundColor: C.accent, foregroundColor: C.ink),
-                onPressed: _pages.isEmpty || _reading ? null : _read,
+                onPressed: _reading || (_pile ? _nbFactures == 0 : _pages.isEmpty) ? null : (_pile ? _readPile : _read),
                 icon: _reading
                     ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: C.ink))
                     : const Icon(Icons.auto_awesome_rounded),
-                label: Text(_reading ? 'Lecture en cours…' : 'Lire la facture'),
+                label: Text(
+                  _reading
+                      ? (_pile ? 'Lecture $_lues / $_nbFactures…' : 'Lecture en cours…')
+                      : (_pile ? 'Lire les $_nbFactures facture${_nbFactures > 1 ? 's' : ''}' : 'Lire la facture'),
+                ),
               ),
               if (_reading)
                 const Padding(

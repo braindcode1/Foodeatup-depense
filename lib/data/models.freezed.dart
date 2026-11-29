@@ -2298,7 +2298,7 @@ as double,
 /// @nodoc
 mixin _$ExpenseStats {
 
- int get count; double get totalHt; double get totalTva; double get totalTtc; double get paidTtc; double get toPayTtc; int get missingReceipts; List<StatsGroup> get groups;
+ int get count; double get totalHt; double get totalTva; double get totalTtc; double get paidTtc; double get toPayTtc; int get missingReceipts; List<StatsGroup> get groups; VatSummary? get vat;
 /// Create a copy of ExpenseStats
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2310,20 +2310,20 @@ $ExpenseStatsCopyWith<ExpenseStats> get copyWith => _$ExpenseStatsCopyWithImpl<E
 @override
 bool operator ==(Object other) {
   final _this = this as ExpenseStats;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ExpenseStats&&(identical(other.count, _this.count) || other.count == _this.count)&&(identical(other.totalHt, _this.totalHt) || other.totalHt == _this.totalHt)&&(identical(other.totalTva, _this.totalTva) || other.totalTva == _this.totalTva)&&(identical(other.totalTtc, _this.totalTtc) || other.totalTtc == _this.totalTtc)&&(identical(other.paidTtc, _this.paidTtc) || other.paidTtc == _this.paidTtc)&&(identical(other.toPayTtc, _this.toPayTtc) || other.toPayTtc == _this.toPayTtc)&&(identical(other.missingReceipts, _this.missingReceipts) || other.missingReceipts == _this.missingReceipts)&&const DeepCollectionEquality().equals(other.groups, _this.groups));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ExpenseStats&&(identical(other.count, _this.count) || other.count == _this.count)&&(identical(other.totalHt, _this.totalHt) || other.totalHt == _this.totalHt)&&(identical(other.totalTva, _this.totalTva) || other.totalTva == _this.totalTva)&&(identical(other.totalTtc, _this.totalTtc) || other.totalTtc == _this.totalTtc)&&(identical(other.paidTtc, _this.paidTtc) || other.paidTtc == _this.paidTtc)&&(identical(other.toPayTtc, _this.toPayTtc) || other.toPayTtc == _this.toPayTtc)&&(identical(other.missingReceipts, _this.missingReceipts) || other.missingReceipts == _this.missingReceipts)&&const DeepCollectionEquality().equals(other.groups, _this.groups)&&(identical(other.vat, _this.vat) || other.vat == _this.vat));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ExpenseStats;
-  return Object.hash(runtimeType,_this.count,_this.totalHt,_this.totalTva,_this.totalTtc,_this.paidTtc,_this.toPayTtc,_this.missingReceipts,const DeepCollectionEquality().hash(_this.groups));
+  return Object.hash(runtimeType,_this.count,_this.totalHt,_this.totalTva,_this.totalTtc,_this.paidTtc,_this.toPayTtc,_this.missingReceipts,const DeepCollectionEquality().hash(_this.groups),_this.vat);
 }
 
 @override
 String toString() {
   final _this = this as ExpenseStats;
-  return 'ExpenseStats(count: ${_this.count}, totalHt: ${_this.totalHt}, totalTva: ${_this.totalTva}, totalTtc: ${_this.totalTtc}, paidTtc: ${_this.paidTtc}, toPayTtc: ${_this.toPayTtc}, missingReceipts: ${_this.missingReceipts}, groups: ${_this.groups})';
+  return 'ExpenseStats(count: ${_this.count}, totalHt: ${_this.totalHt}, totalTva: ${_this.totalTva}, totalTtc: ${_this.totalTtc}, paidTtc: ${_this.paidTtc}, toPayTtc: ${_this.toPayTtc}, missingReceipts: ${_this.missingReceipts}, groups: ${_this.groups}, vat: ${_this.vat})';
 }
 
 
@@ -2334,7 +2334,7 @@ abstract mixin class $ExpenseStatsCopyWith<$Res>  {
   factory $ExpenseStatsCopyWith(ExpenseStats value, $Res Function(ExpenseStats) _then) = _$ExpenseStatsCopyWithImpl;
 @useResult
 $Res call({
- int count, double totalHt, double totalTva, double totalTtc, double paidTtc, double toPayTtc, int missingReceipts, List<StatsGroup> groups
+ int count, double totalHt, double totalTva, double totalTtc, double paidTtc, double toPayTtc, int missingReceipts, List<StatsGroup> groups, VatSummary? vat
 });
 
 
@@ -2351,7 +2351,7 @@ class _$ExpenseStatsCopyWithImpl<$Res>
 
 /// Create a copy of ExpenseStats
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? count = null,Object? totalHt = null,Object? totalTva = null,Object? totalTtc = null,Object? paidTtc = null,Object? toPayTtc = null,Object? missingReceipts = null,Object? groups = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? count = null,Object? totalHt = null,Object? totalTva = null,Object? totalTtc = null,Object? paidTtc = null,Object? toPayTtc = null,Object? missingReceipts = null,Object? groups = null,Object? vat = freezed,}) {
   return _then(ExpenseStats(
 count: null == count ? _self.count : count // ignore: cast_nullable_to_non_nullable
 as int,totalHt: null == totalHt ? _self.totalHt : totalHt // ignore: cast_nullable_to_non_nullable
@@ -2361,7 +2361,8 @@ as double,paidTtc: null == paidTtc ? _self.paidTtc : paidTtc // ignore: cast_nul
 as double,toPayTtc: null == toPayTtc ? _self.toPayTtc : toPayTtc // ignore: cast_nullable_to_non_nullable
 as double,missingReceipts: null == missingReceipts ? _self.missingReceipts : missingReceipts // ignore: cast_nullable_to_non_nullable
 as int,groups: null == groups ? _self.groups : groups // ignore: cast_nullable_to_non_nullable
-as List<StatsGroup>,
+as List<StatsGroup>,vat: freezed == vat ? _self.vat : vat // ignore: cast_nullable_to_non_nullable
+as VatSummary?,
   ));
 }
 
@@ -2446,10 +2447,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int count,  double totalHt,  double totalTva,  double totalTtc,  double paidTtc,  double toPayTtc,  int missingReceipts,  List<StatsGroup> groups)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int count,  double totalHt,  double totalTva,  double totalTtc,  double paidTtc,  double toPayTtc,  int missingReceipts,  List<StatsGroup> groups,  VatSummary? vat)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ExpenseStats() when $default != null:
-return $default(_that.count,_that.totalHt,_that.totalTva,_that.totalTtc,_that.paidTtc,_that.toPayTtc,_that.missingReceipts,_that.groups);case _:
+return $default(_that.count,_that.totalHt,_that.totalTva,_that.totalTtc,_that.paidTtc,_that.toPayTtc,_that.missingReceipts,_that.groups,_that.vat);case _:
   return orElse();
 
 }
@@ -2467,10 +2468,10 @@ return $default(_that.count,_that.totalHt,_that.totalTva,_that.totalTtc,_that.pa
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int count,  double totalHt,  double totalTva,  double totalTtc,  double paidTtc,  double toPayTtc,  int missingReceipts,  List<StatsGroup> groups)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int count,  double totalHt,  double totalTva,  double totalTtc,  double paidTtc,  double toPayTtc,  int missingReceipts,  List<StatsGroup> groups,  VatSummary? vat)  $default,) {final _that = this;
 switch (_that) {
 case _ExpenseStats():
-return $default(_that.count,_that.totalHt,_that.totalTva,_that.totalTtc,_that.paidTtc,_that.toPayTtc,_that.missingReceipts,_that.groups);case _:
+return $default(_that.count,_that.totalHt,_that.totalTva,_that.totalTtc,_that.paidTtc,_that.toPayTtc,_that.missingReceipts,_that.groups,_that.vat);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -2487,10 +2488,10 @@ return $default(_that.count,_that.totalHt,_that.totalTva,_that.totalTtc,_that.pa
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int count,  double totalHt,  double totalTva,  double totalTtc,  double paidTtc,  double toPayTtc,  int missingReceipts,  List<StatsGroup> groups)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int count,  double totalHt,  double totalTva,  double totalTtc,  double paidTtc,  double toPayTtc,  int missingReceipts,  List<StatsGroup> groups,  VatSummary? vat)?  $default,) {final _that = this;
 switch (_that) {
 case _ExpenseStats() when $default != null:
-return $default(_that.count,_that.totalHt,_that.totalTva,_that.totalTtc,_that.paidTtc,_that.toPayTtc,_that.missingReceipts,_that.groups);case _:
+return $default(_that.count,_that.totalHt,_that.totalTva,_that.totalTtc,_that.paidTtc,_that.toPayTtc,_that.missingReceipts,_that.groups,_that.vat);case _:
   return null;
 
 }
@@ -2502,7 +2503,7 @@ return $default(_that.count,_that.totalHt,_that.totalTva,_that.totalTtc,_that.pa
 
 
 class _ExpenseStats implements ExpenseStats {
-  const _ExpenseStats({required this.count, required this.totalHt, required this.totalTva, required this.totalTtc, required this.paidTtc, required this.toPayTtc, required this.missingReceipts, required  List<StatsGroup> groups}): _groups = groups;
+  const _ExpenseStats({required this.count, required this.totalHt, required this.totalTva, required this.totalTtc, required this.paidTtc, required this.toPayTtc, required this.missingReceipts, required  List<StatsGroup> groups, this.vat}): _groups = groups;
   
 
 @override final  int count;
@@ -2519,6 +2520,7 @@ class _ExpenseStats implements ExpenseStats {
   return EqualUnmodifiableListView(_groups);
 }
 
+@override final  VatSummary? vat;
 
 /// Create a copy of ExpenseStats
 /// with the given fields replaced by the non-null parameter values.
@@ -2530,18 +2532,18 @@ _$ExpenseStatsCopyWith<_ExpenseStats> get copyWith => __$ExpenseStatsCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ExpenseStats&&(identical(other.count, count) || other.count == count)&&(identical(other.totalHt, totalHt) || other.totalHt == totalHt)&&(identical(other.totalTva, totalTva) || other.totalTva == totalTva)&&(identical(other.totalTtc, totalTtc) || other.totalTtc == totalTtc)&&(identical(other.paidTtc, paidTtc) || other.paidTtc == paidTtc)&&(identical(other.toPayTtc, toPayTtc) || other.toPayTtc == toPayTtc)&&(identical(other.missingReceipts, missingReceipts) || other.missingReceipts == missingReceipts)&&const DeepCollectionEquality().equals(other.groups, _groups));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ExpenseStats&&(identical(other.count, count) || other.count == count)&&(identical(other.totalHt, totalHt) || other.totalHt == totalHt)&&(identical(other.totalTva, totalTva) || other.totalTva == totalTva)&&(identical(other.totalTtc, totalTtc) || other.totalTtc == totalTtc)&&(identical(other.paidTtc, paidTtc) || other.paidTtc == paidTtc)&&(identical(other.toPayTtc, toPayTtc) || other.toPayTtc == toPayTtc)&&(identical(other.missingReceipts, missingReceipts) || other.missingReceipts == missingReceipts)&&const DeepCollectionEquality().equals(other.groups, _groups)&&(identical(other.vat, vat) || other.vat == vat));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,count,totalHt,totalTva,totalTtc,paidTtc,toPayTtc,missingReceipts,const DeepCollectionEquality().hash(_groups));
+    return Object.hash(runtimeType,count,totalHt,totalTva,totalTtc,paidTtc,toPayTtc,missingReceipts,const DeepCollectionEquality().hash(_groups),vat);
 }
 
 @override
 String toString() {
-    return 'ExpenseStats(count: $count, totalHt: $totalHt, totalTva: $totalTva, totalTtc: $totalTtc, paidTtc: $paidTtc, toPayTtc: $toPayTtc, missingReceipts: $missingReceipts, groups: $groups)';
+    return 'ExpenseStats(count: $count, totalHt: $totalHt, totalTva: $totalTva, totalTtc: $totalTtc, paidTtc: $paidTtc, toPayTtc: $toPayTtc, missingReceipts: $missingReceipts, groups: $groups, vat: $vat)';
 }
 
 
@@ -2552,7 +2554,7 @@ abstract mixin class _$ExpenseStatsCopyWith<$Res> implements $ExpenseStatsCopyWi
   factory _$ExpenseStatsCopyWith(_ExpenseStats value, $Res Function(_ExpenseStats) _then) = __$ExpenseStatsCopyWithImpl;
 @override @useResult
 $Res call({
- int count, double totalHt, double totalTva, double totalTtc, double paidTtc, double toPayTtc, int missingReceipts, List<StatsGroup> groups
+ int count, double totalHt, double totalTva, double totalTtc, double paidTtc, double toPayTtc, int missingReceipts, List<StatsGroup> groups, VatSummary? vat
 });
 
 
@@ -2569,7 +2571,7 @@ class __$ExpenseStatsCopyWithImpl<$Res>
 
 /// Create a copy of ExpenseStats
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? count = null,Object? totalHt = null,Object? totalTva = null,Object? totalTtc = null,Object? paidTtc = null,Object? toPayTtc = null,Object? missingReceipts = null,Object? groups = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? count = null,Object? totalHt = null,Object? totalTva = null,Object? totalTtc = null,Object? paidTtc = null,Object? toPayTtc = null,Object? missingReceipts = null,Object? groups = null,Object? vat = freezed,}) {
   return _then(_ExpenseStats(
 count: null == count ? _self.count : count // ignore: cast_nullable_to_non_nullable
 as int,totalHt: null == totalHt ? _self.totalHt : totalHt // ignore: cast_nullable_to_non_nullable
@@ -2579,7 +2581,8 @@ as double,paidTtc: null == paidTtc ? _self.paidTtc : paidTtc // ignore: cast_nul
 as double,toPayTtc: null == toPayTtc ? _self.toPayTtc : toPayTtc // ignore: cast_nullable_to_non_nullable
 as double,missingReceipts: null == missingReceipts ? _self.missingReceipts : missingReceipts // ignore: cast_nullable_to_non_nullable
 as int,groups: null == groups ? _self._groups : groups // ignore: cast_nullable_to_non_nullable
-as List<StatsGroup>,
+as List<StatsGroup>,vat: freezed == vat ? _self.vat : vat // ignore: cast_nullable_to_non_nullable
+as VatSummary?,
   ));
 }
 

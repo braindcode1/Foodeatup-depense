@@ -2,7 +2,9 @@ import 'dart:convert';
 
 import '../core/mcp_client.dart';
 import '../core/mcp_error.dart';
+import '../core/format.dart';
 import 'expenses_api.dart';
+import 'insights.dart';
 import 'models.dart';
 
 /// Le vrai serveur : chaque méthode appelle un outil MCP FoodEatUp, sur le restaurant choisi.
@@ -56,6 +58,13 @@ class ExpensesApiMcp implements ExpensesApi {
   @override
   Future<ExpenseStats> statsRange({required String dateFrom, required String dateTo, String groupBy = 'month'}) async =>
       ExpenseStats.fromJson(await _call('expense_stats', {'date_from': dateFrom, 'date_to': dateTo, 'group_by': groupBy}));
+
+  @override
+  Future<List<PriceAlert>> priceAlerts({int months = 6, double thresholdPct = 5}) async =>
+      toMapList((await _call('expense_price_alerts', {'months': months, 'threshold_pct': thresholdPct}))['alertes']).map(PriceAlert.fromJson).toList();
+
+  @override
+  Future<SalesRatio> salesRatio(String month) async => SalesRatio.fromJson(await _call('expense_sales_ratio', {'month': month}));
 
   @override
   Future<String> receiptLink(int expenseId) async {

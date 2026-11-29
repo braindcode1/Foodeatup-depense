@@ -9,6 +9,7 @@ import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../widgets/category_picker.dart';
 import '../../widgets/common.dart';
+import '../scanner/lot_factures.dart';
 
 /// 04 — Vérifier : l'aperçu lu sur la facture. On corrige si besoin, puis `save_scanned_expense`
 /// (aperçu, puis `confirm: true`). La photo n'est jamais renvoyée : c'est le `scan_id` qui sert.
@@ -83,6 +84,10 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
       ref.read(dataVersionProvider.notifier).bump();
       if (!mounted) return;
       toast(context, done.message.isEmpty ? 'Dépense enregistrée.' : done.message);
+      if (_dansLeLot) {
+        _suivante(enregistree: true);
+        return;
+      }
       final id = done.data['expense_id'];
       if (id is int) {
         context.pushReplacement('/expenses/$id');
@@ -95,6 +100,28 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  bool get _dansLeLot => ref.read(lotFacturesProvider)?.courante?.scanId == p.scanId;
+
+  /// Facture suivante de la pile, ou bilan à la fin.
+  void _suivante({required bool enregistree}) {
+    final next = ref.read(lotFacturesProvider.notifier).avancer(enregistree: enregistree);
+    if (next != null) {
+      context.pushReplacement('/review', extra: next);
+      return;
+    }
+    final lot = ref.read(lotFacturesProvider);
+    ref.read(lotFacturesProvider.notifier).vider();
+    if (lot != null) {
+      final parts = [
+        '${lot.enregistrees} enregistrée${lot.enregistrees > 1 ? 's' : ''}',
+        if (lot.passees > 0) '${lot.passees} passée${lot.passees > 1 ? 's' : ''}',
+        if (lot.echecs > 0) '${lot.echecs} non lue${lot.echecs > 1 ? 's' : ''}',
+      ];
+      toast(context, 'Pile terminée : ${parts.join(', ')}.');
+    }
+    context.go('/expenses');
   }
 
   Future<void> _lineCategory(int i) async {
@@ -118,9 +145,11 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     final expired = p.expired(DateTime.now());
     final s = p.supplier;
     final blocked = p.duplicateNumber != null || expired;
+    final lot = ref.watch(lotFacturesProvider);
+    final enLot = lot?.courante?.scanId == p.scanId;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Vérifier la facture'),
+        title: Text(enLot ? 'Facture ${lot!.index + 1} sur ${lot.total}' : 'Vérifier la facture'),
         actions: const [
           Padding(
             padding: EdgeInsets.only(right: 12),
@@ -293,10 +322,15 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
           child: Row(
             children: [
-              OutlinedButton(onPressed: _saving ? null : () => context.pushReplacement('/scan'), child: const Text('Reprendre')),
+              enLot
+                  ? OutlinedButton(onPressed: _saving ? null : () => _suivante(enregistree: false), child: const Text('Passer'))
+                  : OutlinedButton(onPressed: _saving ? null : () => context.pushReplacement('/scan'), child: const Text('Reprendre')),
               const SizedBox(width: 12),
               Expanded(
-                child: FilledButton(onPressed: _saving || blocked ? null : _save, child: Text(_saving ? 'Enregistrement…' : 'Enregistrer la dépense')),
+                child: FilledButton(
+                  onPressed: _saving || blocked ? null : _save,
+                  child: Text(_saving ? 'Enregistrement…' : (enLot && lot!.index + 1 < lot.total ? 'Enregistrer et suivante' : 'Enregistrer la dépense')),
+                ),
               ),
             ],
           ),

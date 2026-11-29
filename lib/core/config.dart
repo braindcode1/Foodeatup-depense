@@ -21,6 +21,9 @@ class AppConfig {
 
   /// Limites de la lecture d'une facture (mêmes que le serveur).
   static const maxPages = 6;
+
+  /// Factures d'une même pile (mode « plusieurs factures »).
+  static const maxFacturesLot = 10;
   static const maxPdfBytes = 10 * 1024 * 1024;
   static const photoMaxSide = 1600;
 }
