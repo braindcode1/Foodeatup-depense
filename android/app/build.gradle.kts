@@ -17,7 +17,8 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.foodeatup.depense"
-    compileSdk = flutter.compileSdkVersion
+    // 37 : exigé par androidx.core 1.19 (notifications des échéances). targetSdk ne change pas.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
