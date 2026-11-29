@@ -1,0 +1,12 @@
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "content": [
+            {
+                "type": "text",
+                "text": "{\n    \"expense_id\": 2,\n    \"download_url\": \"http:\\/\\/localhost\\/mcp\\/export\\/1\\/b58ucwriZAlxr7zSIQBf7YKQoHfaeaB2k4UbqHu6.pdf?expires=1795962144&nom=piece-dep-2026-0042.pdf&signature=e629825ead36fcbbaccb373cb1c6c22eb9115dde35d9be47ec66fec5d19e396c\",\n    \"expire_le\": \"2026-11-29T14:22:24+00:00\",\n    \"fichier\": \"piece-dep-2026-0042.pdf\",\n    \"octets\": 13,\n    \"message\": \"Lien de téléchargement valable 30 minutes. Le fichier n'est pas affiché dans la conversation.\"\n}"
+            }
+        ]
+    }
+}

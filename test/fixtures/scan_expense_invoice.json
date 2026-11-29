@@ -1,0 +1,12 @@
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "content": [
+            {
+                "type": "text",
+                "text": "{\n    \"fournisseur\": {\n        \"existant\": null,\n        \"lu\": {\n            \"name\": \"Primeurs du Marché SAS\",\n            \"siret\": \"12345678900012\",\n            \"vat_number\": \"FR12123456789\",\n            \"adresse\": \"3 rue des Halles\",\n            \"code_postal\": \"75001\",\n            \"ville\": \"Paris\"\n        }\n    },\n    \"invoice_number\": \"F-2026-118\",\n    \"purchase_date\": \"2026-11-29\",\n    \"due_date\": \"2026-12-29\",\n    \"lignes\": [\n        {\n            \"name\": \"Tomates grappe\",\n            \"quantity\": 5,\n            \"unit\": \"kg\",\n            \"unit_price\": 2.4,\n            \"tax_rate\": 5.5,\n            \"total_ht\": 12,\n            \"category\": \"ingredients\"\n        },\n        {\n            \"name\": \"Sacs kraft\",\n            \"quantity\": 2,\n            \"unit\": \"colis\",\n            \"unit_price\": 10,\n            \"tax_rate\": 20,\n            \"total_ht\": 20,\n            \"category\": \"emballages\"\n        }\n    ],\n    \"totaux_calcules\": {\n        \"ht\": 32,\n        \"tva\": 4.66,\n        \"ttc\": 36.66,\n        \"par_taux\": [\n            {\n                \"taux\": 5.5,\n                \"ht\": 12,\n                \"tva\": 0.66\n            },\n            {\n                \"taux\": 20,\n                \"ht\": 20,\n                \"tva\": 4\n            }\n        ]\n    },\n    \"totaux_lus\": {\n        \"ht\": 32,\n        \"tva\": 4.66,\n        \"ttc\": 36.66\n    },\n    \"avertissements\": [],\n    \"doublon\": null,\n    \"categorie\": \"ingredients\",\n    \"categorie_libelle\": \"Denrées alimentaires\",\n    \"categorie_raison\": \"Fournisseur reconnu (« primeur »)\",\n    \"categorie_confiance\": \"moyenne\",\n    \"ventilee\": true,\n    \"scan_id\": \"scan_eoy4roecunuwriaspktfncva\",\n    \"expire_at\": \"2026-11-29T15:52:25+00:00\",\n    \"pages\": 1,\n    \"enregistre\": false,\n    \"message\": \"Aperçu seulement : rien n'est créé. Relisez avec le restaurateur, puis save_scanned_expense avec scan_id « scan_eoy4roecunuwriaspktfncva » (sans renvoyer la photo).\"\n}"
+            }
+        ]
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "content": [
+            {
+                "type": "text",
+                "text": "{\n    \"applied\": false,\n    \"expense_id\": 1,\n    \"expense_number\": \"DEP-2026-0041\",\n    \"avant\": {\n        \"status\": \"en_attente\",\n        \"paid_at\": null,\n        \"payment_method\": null,\n        \"supplier_invoice_reference\": \"M-7781\",\n        \"purchase_date\": \"2026-11-03\",\n        \"due_date\": \"2026-12-09\",\n        \"category\": \"ingredients\",\n        \"supplier_id\": 1,\n        \"notes\": null\n    },\n    \"apres\": {\n        \"status\": \"payee\",\n        \"paid_at\": \"2026-11-29\",\n        \"payment_method\": \"carte\",\n        \"supplier_invoice_reference\": \"M-7781\",\n        \"purchase_date\": \"2026-11-03\",\n        \"due_date\": \"2026-12-09\",\n        \"category\": \"ingredients\",\n        \"supplier_id\": 1,\n        \"notes\": null\n    },\n    \"message\": \"Aperçu : renvoyez confirm:true pour enregistrer.\"\n}"
+            }
+        ]
+    }
+}

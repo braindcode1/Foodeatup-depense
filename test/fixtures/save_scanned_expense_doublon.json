@@ -1,0 +1,11 @@
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "error": {
+        "code": -32602,
+        "message": "Cette facture est déjà enregistrée (D20260001 du 2026-11-29) pour ce fournisseur.",
+        "data": {
+            "status": 422
+        }
+    }
+}

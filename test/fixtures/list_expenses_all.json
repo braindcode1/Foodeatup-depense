@@ -1,0 +1,12 @@
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "content": [
+            {
+                "type": "text",
+                "text": "{\n    \"count\": 2,\n    \"data\": [\n        {\n            \"id\": 2,\n            \"expense_number\": \"DEP-2026-0042\",\n            \"supplier_id\": 2,\n            \"supplier_name\": \"EDF Entreprises\",\n            \"supplier_invoice_reference\": \"E-55\",\n            \"status\": \"payee\",\n            \"category\": \"Légumes\",\n            \"purchase_date\": \"2026-11-05\",\n            \"due_date\": null,\n            \"paid_at\": \"2026-11-06\",\n            \"payment_method\": \"virement\",\n            \"total_ht\": \"180.00\",\n            \"total_tva\": \"36.00\",\n            \"total_amount\": \"216.00\",\n            \"has_receipt\": true\n        },\n        {\n            \"id\": 1,\n            \"expense_number\": \"DEP-2026-0041\",\n            \"supplier_id\": 1,\n            \"supplier_name\": \"Metro\",\n            \"supplier_invoice_reference\": \"M-7781\",\n            \"status\": \"en_attente\",\n            \"category\": \"ingredients\",\n            \"purchase_date\": \"2026-11-03\",\n            \"due_date\": \"2026-12-09\",\n            \"paid_at\": null,\n            \"payment_method\": null,\n            \"total_ht\": \"42.00\",\n            \"total_tva\": \"6.66\",\n            \"total_amount\": \"48.66\",\n            \"has_receipt\": false\n        }\n    ],\n    \"next_cursor\": null\n}"
+            }
+        ]
+    }
+}

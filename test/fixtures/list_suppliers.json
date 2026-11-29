@@ -1,0 +1,12 @@
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "content": [
+            {
+                "type": "text",
+                "text": "{\n    \"found\": true,\n    \"count\": 2,\n    \"data\": [\n        {\n            \"id\": 1,\n            \"name\": \"Metro\",\n            \"adresse\": null,\n            \"ville\": null,\n            \"pays\": null,\n            \"code_postal\": null,\n            \"email\": \"pro@metro.fr\",\n            \"phone\": null,\n            \"siret\": \"39931551700033\",\n            \"vat_number\": null\n        },\n        {\n            \"id\": 2,\n            \"name\": \"EDF Entreprises\",\n            \"adresse\": null,\n            \"ville\": null,\n            \"pays\": null,\n            \"code_postal\": null,\n            \"email\": null,\n            \"phone\": null,\n            \"siret\": null,\n            \"vat_number\": null\n        }\n    ]\n}"
+            }
+        ]
+    }
+}

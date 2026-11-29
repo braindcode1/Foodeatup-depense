@@ -1,0 +1,12 @@
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "content": [
+            {
+                "type": "text",
+                "text": "{\n    \"periode\": {\n        \"du\": \"2026-11-01\",\n        \"au\": \"2026-11-30\"\n    },\n    \"group_by\": \"category\",\n    \"totaux\": {\n        \"nombre\": 2,\n        \"total_ht\": 222,\n        \"total_tva\": 42.66,\n        \"total_ttc\": 264.66,\n        \"paye_ttc\": 216,\n        \"a_payer_ttc\": 48.66,\n        \"factures_manquantes\": 1\n    },\n    \"groupes\": [\n        {\n            \"cle\": \"Légumes\",\n            \"libelle\": \"Légumes (à reclasser)\",\n            \"compte\": \"606800\",\n            \"ht\": 180,\n            \"ttc\": 216,\n            \"n\": 1,\n            \"part_pct\": 81.6\n        },\n        {\n            \"cle\": \"ingredients\",\n            \"libelle\": \"Denrées alimentaires\",\n            \"compte\": \"601000\",\n            \"ht\": 42,\n            \"ttc\": 48.66,\n            \"n\": 1,\n            \"part_pct\": 18.4\n        }\n    ],\n    \"note\": \"Dépenses refusées exclues. Comptes proposés par défaut, à valider avec votre expert-comptable.\"\n}"
+            }
+        ]
+    }
+}

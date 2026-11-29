@@ -1,0 +1,12 @@
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "content": [
+            {
+                "type": "text",
+                "text": "{\n    \"applied\": true,\n    \"expense_id\": 1,\n    \"numero\": \"DEP-2026-0041\",\n    \"message\": \"Facture jointe à la dépense DEP-2026-0041.\"\n}"
+            }
+        ]
+    }
+}

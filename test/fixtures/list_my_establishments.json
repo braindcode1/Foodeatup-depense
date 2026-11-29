@@ -1,0 +1,12 @@
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "content": [
+            {
+                "type": "text",
+                "text": "{\n    \"total\": 2,\n    \"boutiques\": [\n        {\n            \"id\": 1,\n            \"nom\": \"Le Bistrot du Marché\",\n            \"ville\": \"Port Berniceland\",\n            \"code_postal\": \"57573-2035\",\n            \"creee_le\": \"2026-11-29\"\n        },\n        {\n            \"id\": 2,\n            \"nom\": \"Le Bistrot du Port\",\n            \"ville\": \"East Lethabury\",\n            \"code_postal\": \"68179\",\n            \"creee_le\": \"2026-11-29\"\n        }\n    ]\n}"
+            }
+        ]
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "content": [
+            {
+                "type": "text",
+                "text": "{\n    \"applied\": true,\n    \"factures\": 2,\n    \"sans_justificatif\": 1,\n    \"total_ttc\": 264.66,\n    \"mois\": \"2026-11\",\n    \"destinataire\": \"cabinet@exemple.fr\",\n    \"message\": \"Achats de 2026-11 envoyés à cabinet@exemple.fr.\"\n}"
+            }
+        ]
+    }
+}

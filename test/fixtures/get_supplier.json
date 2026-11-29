@@ -1,0 +1,12 @@
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "content": [
+            {
+                "type": "text",
+                "text": "{\n    \"data\": {\n        \"id\": 1,\n        \"name\": \"Metro\",\n        \"paye\": null,\n        \"ville\": null,\n        \"adresse\": null,\n        \"code_postal\": null,\n        \"tel\": null,\n        \"type\": null,\n        \"created_at\": \"2026-11-29T13:52:24.000000Z\",\n        \"updated_at\": \"2026-11-29T13:52:24.000000Z\",\n        \"establishment_id\": 1,\n        \"email\": \"pro@metro.fr\",\n        \"jours_livraison\": null,\n        \"delai_commande_heures\": null,\n        \"siret\": \"39931551700033\",\n        \"vat_number\": null\n    }\n}"
+            }
+        ]
+    }
+}

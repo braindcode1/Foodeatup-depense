@@ -1,0 +1,12 @@
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "content": [
+            {
+                "type": "text",
+                "text": "{\n    \"success\": true,\n    \"supplier_id\": 3,\n    \"message\": \"Fournisseur \\\"Boulangerie Paul\\\" créé avec succès (ID #3).\"\n}"
+            }
+        ]
+    }
+}

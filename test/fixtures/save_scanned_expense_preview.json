@@ -1,0 +1,12 @@
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "content": [
+            {
+                "type": "text",
+                "text": "{\n    \"applied\": false,\n    \"resume\": {\n        \"fournisseur\": \"Primeurs du Marché SAS (nouveau)\",\n        \"numero\": \"F-2026-118\",\n        \"date\": \"2026-11-29\",\n        \"categorie\": \"Denrées alimentaires\",\n        \"lignes\": 2,\n        \"totaux\": {\n            \"ht\": 32,\n            \"tva\": 4.66,\n            \"ttc\": 36.66,\n            \"par_taux\": [\n                {\n                    \"taux\": 5.5,\n                    \"ht\": 12,\n                    \"tva\": 0.66\n                },\n                {\n                    \"taux\": 20,\n                    \"ht\": 20,\n                    \"tva\": 4\n                }\n            ]\n        },\n        \"pages\": 1\n    },\n    \"categorie_raison\": \"Fournisseur reconnu (« primeur »)\",\n    \"message\": \"Aperçu : renvoyez confirm:true pour créer la dépense et joindre la facture.\"\n}"
+            }
+        ]
+    }
+}

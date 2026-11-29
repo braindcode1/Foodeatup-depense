@@ -1,0 +1,12 @@
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "content": [
+            {
+                "type": "text",
+                "text": "{\n    \"id\": 1,\n    \"expense_number\": \"DEP-2026-0041\",\n    \"status\": \"en_attente\",\n    \"supplier\": \"Metro\",\n    \"supplier_id\": 1,\n    \"category\": \"ingredients\",\n    \"purchase_date\": \"2026-11-03\",\n    \"due_date\": \"2026-12-09\",\n    \"paid_at\": null,\n    \"supplier_invoice_reference\": \"M-7781\",\n    \"has_receipt\": false,\n    \"subtotal\": \"42.00\",\n    \"tax_amount\": \"6.66\",\n    \"total_amount\": \"48.66\",\n    \"payment_method\": null,\n    \"notes\": null,\n    \"items\": [\n        {\n            \"id\": 1,\n            \"name\": \"Farine T55\",\n            \"quantity\": \"10.000\",\n            \"unit_price\": \"1.20\",\n            \"tax_rate\": \"5.50\",\n            \"total_price\": \"12.00\",\n            \"category\": null\n        },\n        {\n            \"id\": 2,\n            \"name\": \"Vin rouge\",\n            \"quantity\": \"6.000\",\n            \"unit_price\": \"5.00\",\n            \"tax_rate\": \"20.00\",\n            \"total_price\": \"30.00\",\n            \"category\": \"boissons\"\n        }\n    ]\n}"
+            }
+        ]
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "content": [
+            {
+                "type": "text",
+                "text": "{\n    \"applied\": false,\n    \"expense_id\": 3,\n    \"message\": \"Cette dépense a déjà une pièce jointe. Renvoyez confirm:true pour la remplacer.\"\n}"
+            }
+        ]
+    }
+}

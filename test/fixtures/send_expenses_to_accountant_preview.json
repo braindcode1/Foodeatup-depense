@@ -1,0 +1,12 @@
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "content": [
+            {
+                "type": "text",
+                "text": "{\n    \"applied\": false,\n    \"mois\": \"2026-11\",\n    \"destinataire\": \"cabinet@exemple.fr\",\n    \"factures\": 2,\n    \"sans_facture_jointe\": 1,\n    \"total_ttc\": 264.66,\n    \"message\": \"Aperçu : renvoyez confirm:true pour envoyer le paquet à cabinet@exemple.fr.\"\n}"
+            }
+        ]
+    }
+}

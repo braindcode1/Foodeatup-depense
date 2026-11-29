@@ -1,0 +1,12 @@
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "content": [
+            {
+                "type": "text",
+                "text": "{\n    \"period\": {\n        \"from\": \"2026-11-01\",\n        \"to\": \"2026-11-29\"\n    },\n    \"revenue_invoiced\": 0,\n    \"revenue_paid\": 0,\n    \"revenue_unpaid\": 0,\n    \"expenses_total\": 264.66,\n    \"gross_margin\": -264.66,\n    \"legacy_paid_dates\": 0,\n    \"quotes_pending\": 0\n}"
+            }
+        ]
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "content": [
+            {
+                "type": "text",
+                "text": "{\n    \"applied\": true,\n    \"expense_id\": 3,\n    \"numero\": \"D20260001\",\n    \"total_ttc\": 36.66,\n    \"pour_le_comptable\": [],\n    \"message\": \"Dépense D20260001 créée, facture jointe.\"\n}"
+            }
+        ]
+    }
+}

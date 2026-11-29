@@ -1,0 +1,12 @@
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "content": [
+            {
+                "type": "text",
+                "text": "{\n    \"applied\": false,\n    \"supplier_id\": 2,\n    \"avant\": {\n        \"vat_number\": null\n    },\n    \"apres\": {\n        \"vat_number\": \"FR03552081317\"\n    },\n    \"message\": \"Aperçu : renvoyez confirm:true pour enregistrer.\"\n}"
+            }
+        ]
+    }
+}

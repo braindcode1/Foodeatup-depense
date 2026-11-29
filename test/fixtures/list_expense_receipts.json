@@ -1,0 +1,12 @@
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "content": [
+            {
+                "type": "text",
+                "text": "{\n    \"du\": \"2026-10-30\",\n    \"au\": \"2026-11-29\",\n    \"total\": 1,\n    \"sans_piece\": 1,\n    \"depenses\": [\n        {\n            \"expense_id\": 1,\n            \"numero\": \"DEP-2026-0041\",\n            \"date\": \"2026-11-03\",\n            \"reference_fournisseur\": \"M-7781\",\n            \"total_ttc\": 48.66,\n            \"categorie\": \"ingredients\",\n            \"piece\": false\n        }\n    ]\n}"
+            }
+        ]
+    }
+}

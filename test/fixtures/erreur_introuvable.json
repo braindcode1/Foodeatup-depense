@@ -1,0 +1,8 @@
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "error": {
+        "code": -32602,
+        "message": "Resource not found: No query results for model [App\\Models\\Expense] 999999"
+    }
+}

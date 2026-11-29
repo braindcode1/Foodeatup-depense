@@ -1,0 +1,12 @@
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "content": [
+            {
+                "type": "text",
+                "text": "{\n    \"applied\": true,\n    \"supplier_id\": 2,\n    \"fournisseur\": {\n        \"id\": 2,\n        \"name\": \"EDF Entreprises\",\n        \"adresse\": null,\n        \"code_postal\": null,\n        \"ville\": null,\n        \"paye\": null,\n        \"tel\": null,\n        \"email\": null,\n        \"type\": null,\n        \"siret\": null,\n        \"vat_number\": \"FR03552081317\"\n    },\n    \"message\": \"Fournisseur « EDF Entreprises » mis à jour.\"\n}"
+            }
+        ]
+    }
+}

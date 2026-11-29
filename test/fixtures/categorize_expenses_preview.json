@@ -1,0 +1,12 @@
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "content": [
+            {
+                "type": "text",
+                "text": "{\n    \"applied\": false,\n    \"propositions\": [\n        {\n            \"expense_id\": 2,\n            \"numero\": \"DEP-2026-0042\",\n            \"fournisseur\": \"EDF Entreprises\",\n            \"actuelle\": \"Légumes\",\n            \"proposee\": \"energie\",\n            \"raison\": \"Fournisseur reconnu (« edf »)\",\n            \"confiance\": \"moyenne\"\n        }\n    ],\n    \"sans_proposition\": 0,\n    \"message\": \"1 dépense(s) à reclasser. Renvoyez confirm:true pour appliquer (assign pour choisir vous-même).\"\n}"
+            }
+        ]
+    }
+}

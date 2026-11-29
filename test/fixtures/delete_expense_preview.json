@@ -1,0 +1,12 @@
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "content": [
+            {
+                "type": "text",
+                "text": "{\n    \"applied\": false,\n    \"expense_id\": 2,\n    \"expense_number\": \"DEP-2026-0042\",\n    \"fournisseur\": \"EDF Entreprises\",\n    \"purchase_date\": \"2026-11-05\",\n    \"total_amount\": 216,\n    \"lignes\": 1,\n    \"facture_jointe\": true,\n    \"message\": \"Aperçu : la dépense, ses lignes et sa facture jointe seront supprimées définitivement. Renvoyez confirm:true.\"\n}"
+            }
+        ]
+    }
+}

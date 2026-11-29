@@ -1,0 +1,12 @@
+{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+        "content": [
+            {
+                "type": "text",
+                "text": "{\n    \"mois\": \"2026-11\",\n    \"pretes\": 0,\n    \"a_completer\": 2,\n    \"bloquantes\": 2,\n    \"depenses\": [\n        {\n            \"expense_id\": 1,\n            \"numero\": \"DEP-2026-0041\",\n            \"date\": \"2026-11-03\",\n            \"fournisseur\": \"Metro\",\n            \"ttc\": 48.66,\n            \"categorie\": \"ingredients\",\n            \"manque\": [\n                {\n                    \"cle\": \"piece\",\n                    \"texte\": \"Facture non jointe (photo ou PDF)\",\n                    \"bloquant\": true\n                }\n            ]\n        },\n        {\n            \"expense_id\": 2,\n            \"numero\": \"DEP-2026-0042\",\n            \"date\": \"2026-11-05\",\n            \"fournisseur\": \"EDF Entreprises\",\n            \"ttc\": 216,\n            \"categorie\": \"Légumes\",\n            \"manque\": [\n                {\n                    \"cle\": \"categorie\",\n                    \"texte\": \"Catégorie « Légumes » à reclasser (le comptable ne la reconnaît pas)\",\n                    \"bloquant\": true\n                }\n            ]\n        }\n    ],\n    \"par_compte\": [\n        {\n            \"compte\": \"601000\",\n            \"libelle\": \"Achats de matières premières\",\n            \"ht\": 42,\n            \"nombre\": 1\n        },\n        {\n            \"compte\": \"606800\",\n            \"libelle\": \"Autres achats — à ventiler\",\n            \"ht\": 180,\n            \"nombre\": 1\n        }\n    ],\n    \"note\": \"Comptes proposés par défaut : à valider avec votre expert-comptable.\"\n}"
+            }
+        ]
+    }
+}
