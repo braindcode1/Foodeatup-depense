@@ -1,9 +1,11 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_appauth/flutter_appauth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/session.dart';
 import '../../app/theme.dart';
+import '../../core/mcp_error.dart';
 import '../../widgets/common.dart';
 
 /// 01 — Connexion : la page de FoodEatUp s'ouvre dans le navigateur du téléphone (OAuth).
@@ -33,7 +35,7 @@ class LoginScreen extends ConsumerWidget {
               style: TextStyle(color: C.muted),
             ),
             const SizedBox(height: 28),
-            if (error != null && !annule) ...[Banner2(messageOf(error), danger: true), const SizedBox(height: 16)],
+            if (error != null && !annule) ...[Banner2(_message(error), danger: true), const SizedBox(height: 16)],
             FilledButton.icon(
               onPressed: loading ? null : () => ref.read(sessionProvider.notifier).signIn(),
               icon: loading
@@ -55,4 +57,16 @@ class LoginScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Dit à quelle étape la connexion a bloqué, sans détail technique inutile.
+String _message(Object e) {
+  if (e is McpException) return e.message;
+  if (e is FlutterAppAuthPlatformException) {
+    final d = e.platformErrorDetails;
+    final code = [d.error, d.errorDescription].whereType<String>().where((x) => x.isNotEmpty).join(' · ');
+    return 'La page de connexion FoodEatUp n\'a pas renvoyé vers l\'application. Réessayez.${code.isEmpty ? '' : ' ($code)'}';
+  }
+  if (e is DioException) return 'Le serveur FoodEatUp ne répond pas. Vérifiez la connexion internet et réessayez.';
+  return 'La connexion a échoué. Réessayez.';
 }

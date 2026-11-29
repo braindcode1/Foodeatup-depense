@@ -13,7 +13,8 @@ class AppConfig {
   static const scope = 'mcp';
 
   /// Le serveur répond en JSON simple (sans widget) quand le User-Agent commence par « FoodEatUp ».
-  static const userAgent = 'FoodEatUp Dépense/$version';
+  /// En ASCII seulement : un accent dans un en-tête HTTP n'est pas garanti.
+  static const userAgent = 'FoodEatUp-Depense/$version';
 
   static const privacyUrl = 'https://foodeatup.com/confidentialite';
   static const deleteAccountUrl = 'https://foodeatup.com/profile';

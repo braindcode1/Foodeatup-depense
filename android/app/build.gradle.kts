@@ -36,7 +36,7 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         // Retour de la connexion FoodEatUp (OAuth) : foodeatup-depense://callback
-        manifestPlaceholders["appAuthRedirectScheme"] = "foodeatup-depense"
+        manifestPlaceholders += mapOf("appAuthRedirectScheme" to "foodeatup-depense")
     }
 
     signingConfigs {
