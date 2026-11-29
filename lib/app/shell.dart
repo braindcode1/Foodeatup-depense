@@ -37,7 +37,12 @@ class AppShell extends StatelessWidget {
           label: 'Scanner',
           tooltip: 'Scanner une facture',
         ),
-        NavigationDestination(icon: Icon(Icons.local_shipping_outlined), selectedIcon: Icon(Icons.local_shipping_rounded), label: 'Fournisseurs'),
+        NavigationDestination(
+          icon: Icon(Icons.local_shipping_outlined),
+          selectedIcon: Icon(Icons.local_shipping_rounded),
+          label: 'Fournisseurs',
+          tooltip: 'Fournisseurs',
+        ),
         NavigationDestination(icon: Icon(Icons.fact_check_outlined), selectedIcon: Icon(Icons.fact_check_rounded), label: 'Comptable'),
       ],
     ),

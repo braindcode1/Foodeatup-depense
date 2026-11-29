@@ -43,8 +43,14 @@ void main() {
   testWidgets('tableau de bord', (t) async {
     await start(t);
     expect(find.text('Dépenses du mois (TTC)'), findsOneWidget);
-    await t.scrollUntilVisible(find.text('Dernières dépenses'), 300);
-    expect(find.text('Dernières dépenses'), findsOneWidget);
+    expect(find.text('Déjà payé'), findsOneWidget);
+    expect(find.text('Facture moyenne'), findsOneWidget);
+    // Écran haut : tout l'accueil est construit sans faire défiler.
+    t.view.physicalSize = const Size(1170, 9000);
+    await t.pumpAndSettle();
+    for (final titre in ['Échéances', 'Sur 6 mois', 'Par fournisseur', 'Par catégorie', 'Dernières dépenses']) {
+      expect(find.text(titre), findsOneWidget, reason: titre);
+    }
   });
 
   testWidgets('dépenses et filtre facture manquante', (t) async {

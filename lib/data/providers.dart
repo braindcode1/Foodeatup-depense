@@ -30,6 +30,30 @@ final monthProvider = NotifierProvider<SelectedMonth, String>(SelectedMonth.new)
 
 final statsProvider = FutureProvider.autoDispose.family<ExpenseStats, String>((ref, month) => _read(ref, (a) => a.stats(month: month)));
 
+/// Répartition du mois par fournisseur ou par catégorie (`expense_stats` group_by).
+final statsByProvider = FutureProvider.autoDispose.family<ExpenseStats, (String, String)>((ref, k) => _read(ref, (a) => a.stats(month: k.$1, groupBy: k.$2)));
+
+/// Les 6 derniers mois jusqu'au mois affiché, un point par mois (mois sans achat = 0).
+final trendProvider = FutureProvider.autoDispose.family<List<StatsGroup>, String>((ref, month) async {
+  final end = DateTime.parse('$month-01');
+  final start = DateTime(end.year, end.month - 5);
+  final last = DateTime(end.year, end.month + 1, 0);
+  final s = await _read(ref, (a) => a.statsRange(dateFrom: Fmt.iso(start), dateTo: Fmt.iso(last)));
+  final byKey = {for (final g in s.groups) g.key: g};
+  return [
+    for (var i = 0; i < 6; i++)
+      () {
+        final ym = Fmt.moisCourant(DateTime(start.year, start.month + i));
+        return byKey[ym] ?? StatsGroup(key: ym, label: ym, ht: 0, ttc: 0, count: 0, sharePct: 0);
+      }(),
+  ];
+});
+
+/// Factures non payées, pour les échéances (les plus anciennes d'abord côté écran).
+final unpaidProvider = FutureProvider.autoDispose<List<ExpenseRow>>(
+  (ref) => _read(ref, (a) async => (await a.listExpenses(const ExpenseFilter(status: ExpenseStatus.enAttente), limit: 50)).items),
+);
+
 final latestExpensesProvider = FutureProvider.autoDispose<List<ExpenseRow>>(
   (ref) => _read(ref, (a) async => (await a.listExpenses(const ExpenseFilter(), limit: 3)).items),
 );

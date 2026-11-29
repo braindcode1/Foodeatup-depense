@@ -78,7 +78,12 @@ ThemeData buildTheme() {
       side: BorderSide(color: C.border),
       shape: StadiumBorder(),
     ),
-    navigationBarTheme: const NavigationBarThemeData(backgroundColor: Colors.white, indicatorColor: C.primarySoft),
+    navigationBarTheme: const NavigationBarThemeData(
+      backgroundColor: Colors.white,
+      indicatorColor: C.primarySoft,
+      // « Fournisseurs » tient sur une ligne même sur un petit téléphone.
+      labelTextStyle: WidgetStatePropertyAll(TextStyle(fontSize: 11, fontWeight: FontWeight.w500, overflow: TextOverflow.ellipsis)),
+    ),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
   );
 }

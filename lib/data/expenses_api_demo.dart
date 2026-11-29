@@ -102,6 +102,33 @@ class ExpensesApiDemo implements ExpensesApi {
       e(3, 'DEP-2026-0103', 3, 'boissons', _d(6), ExpenseStatus.enAttente, [vin], due: _d(28), ref: 'C-44'),
       e(4, 'DEP-2026-0104', 4, 'Divers', _d(8), ExpenseStatus.payee, [elec], paid: _d(10), pm: PaymentMethod.virement, ref: 'E-2211'),
       e(5, 'DEP-2026-0091', 1, 'ingredients', _d(15, -1), ExpenseStatus.payee, [farine, tomates], paid: _d(16, -1), pm: PaymentMethod.carte),
+      e(6, 'DEP-2026-0092', 3, 'boissons', _d(20, -1), ExpenseStatus.enAttente, [vin], due: _d(1), ref: 'C-31'),
+      e(7, 'DEP-2026-0093', 4, 'energie', _d(9, -1), ExpenseStatus.payee, [elec], paid: _d(12, -1), pm: PaymentMethod.virement),
+      for (final (k, m) in const [(0, -2), (1, -3), (2, -4), (3, -5)]) ...[
+        e(
+          20 + k * 3,
+          'DEP-2026-00${70 - k * 5}',
+          1,
+          'ingredients',
+          _d(5, m),
+          ExpenseStatus.payee,
+          [farine, vin, if (k.isEven) boites],
+          paid: _d(6, m),
+          pm: PaymentMethod.carte,
+        ),
+        e(
+          21 + k * 3,
+          'DEP-2026-00${71 - k * 5}',
+          2,
+          'ingredients',
+          _d(12, m),
+          ExpenseStatus.payee,
+          [tomates, if (k < 2) tomates],
+          paid: _d(14, m),
+          pm: PaymentMethod.virement,
+        ),
+        e(22 + k * 3, 'DEP-2026-00${72 - k * 5}', 4, 'energie', _d(9, m), ExpenseStatus.payee, [elec], paid: _d(11, m), pm: PaymentMethod.virement),
+      ],
     ]);
   }
 
@@ -160,29 +187,46 @@ class ExpensesApiDemo implements ExpensesApi {
   Future<ExpenseDetail> getExpense(int id) => _wait(_find(id));
 
   @override
-  Future<ExpenseStats> stats({required String month, String groupBy = 'category'}) {
-    final list = _expenses.where((e) => (e.purchaseDate ?? '').startsWith(month)).toList();
+  Future<ExpenseStats> stats({required String month, String groupBy = 'category'}) =>
+      _wait(_stats(_expenses.where((e) => (e.purchaseDate ?? '').startsWith(month)).toList(), groupBy));
+
+  @override
+  Future<ExpenseStats> statsRange({required String dateFrom, required String dateTo, String groupBy = 'month'}) => _wait(
+    _stats(
+      _expenses.where((e) {
+        final d = (e.purchaseDate ?? '');
+        return d.compareTo(dateFrom) >= 0 && d.compareTo(dateTo) <= 0;
+      }).toList(),
+      groupBy,
+    ),
+  );
+
+  ExpenseStats _stats(List<ExpenseDetail> list, String groupBy) {
     final total = list.fold<double>(0, (s, e) => s + e.total);
     final groups = <String, StatsGroup>{};
     for (final e in list) {
-      final key = groupBy == 'supplier' ? '${e.supplierId}' : (e.category ?? '');
       final cat = _cat(e.category);
-      final label = groupBy == 'supplier' ? (e.supplierName ?? '') : (cat?.label ?? '${e.category} (à reclasser)');
-      final g = groups[key] ?? StatsGroup(key: key, label: label, account: cat?.account ?? '606800', ht: 0, ttc: 0, count: 0, sharePct: 0);
+      final (key, label) = switch (groupBy) {
+        'supplier' => ('${e.supplierId ?? 'aucun'}', e.supplierName ?? 'Sans fournisseur'),
+        'month' => ((e.purchaseDate ?? '').substring(0, 7), (e.purchaseDate ?? '').substring(0, 7)),
+        _ => (e.category ?? 'a_choisir', cat?.label ?? '${e.category} (à reclasser)'),
+      };
+      final g =
+          groups[key] ??
+          StatsGroup(key: key, label: label, account: groupBy == 'category' ? (cat?.account ?? '606800') : null, ht: 0, ttc: 0, count: 0, sharePct: 0);
       groups[key] = g.copyWith(ht: _r(g.ht + e.subtotal), ttc: _r(g.ttc + e.total), count: g.count + 1);
     }
-    final gl = groups.values.map((g) => g.copyWith(sharePct: total == 0 ? 0 : _r(g.ttc / total * 100))).toList()..sort((a, b) => b.ttc.compareTo(a.ttc));
-    return _wait(
-      ExpenseStats(
-        count: list.length,
-        totalHt: _r(list.fold(0, (s, e) => s + e.subtotal)),
-        totalTva: _r(list.fold(0, (s, e) => s + e.tax)),
-        totalTtc: _r(total),
-        paidTtc: _r(list.where((e) => e.status == ExpenseStatus.payee).fold(0, (s, e) => s + e.total)),
-        toPayTtc: _r(list.where((e) => e.status == ExpenseStatus.enAttente).fold(0, (s, e) => s + e.total)),
-        missingReceipts: list.where((e) => !e.hasReceipt).length,
-        groups: gl,
-      ),
+    final gl = groups.values.map((g) => g.copyWith(sharePct: total == 0 ? 0 : _r(g.ttc / total * 100))).toList()
+      ..sort((a, b) => groupBy == 'month' ? a.key.compareTo(b.key) : b.ttc.compareTo(a.ttc));
+    return ExpenseStats(
+      count: list.length,
+      totalHt: _r(list.fold(0, (s, e) => s + e.subtotal)),
+      totalTva: _r(list.fold(0, (s, e) => s + e.tax)),
+      totalTtc: _r(total),
+      paidTtc: _r(list.where((e) => e.status == ExpenseStatus.payee).fold(0, (s, e) => s + e.total)),
+      toPayTtc: _r(list.where((e) => e.status == ExpenseStatus.enAttente).fold(0, (s, e) => s + e.total)),
+      missingReceipts: list.where((e) => !e.hasReceipt).length,
+      groups: gl,
     );
   }
 

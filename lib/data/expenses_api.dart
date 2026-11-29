@@ -50,6 +50,9 @@ abstract class ExpensesApi {
   Future<ExpensePage> listExpenses(ExpenseFilter filter, {String? cursor, int limit = 30});
   Future<ExpenseDetail> getExpense(int id);
   Future<ExpenseStats> stats({required String month, String groupBy = 'category'});
+
+  /// Même calcul que [stats], sur une période libre (366 jours au plus) : sert la courbe sur 6 mois.
+  Future<ExpenseStats> statsRange({required String dateFrom, required String dateTo, String groupBy = 'month'});
   Future<String> receiptLink(int expenseId);
   Future<WriteResult> attachReceipt(int expenseId, {List<InvoicePage>? pages, String? scanId, bool confirm = false});
   Future<WriteResult> updateExpense(int id, Map<String, dynamic> changes, {bool confirm = false});

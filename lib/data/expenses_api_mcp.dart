@@ -54,6 +54,10 @@ class ExpensesApiMcp implements ExpensesApi {
       ExpenseStats.fromJson(await _call('expense_stats', {'month': month, 'group_by': groupBy}));
 
   @override
+  Future<ExpenseStats> statsRange({required String dateFrom, required String dateTo, String groupBy = 'month'}) async =>
+      ExpenseStats.fromJson(await _call('expense_stats', {'date_from': dateFrom, 'date_to': dateTo, 'group_by': groupBy}));
+
+  @override
   Future<String> receiptLink(int expenseId) async {
     final r = await _call('get_expense_receipt_link', {'expense_id': expenseId});
     final url = r['download_url']?.toString();

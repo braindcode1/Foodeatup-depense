@@ -9,6 +9,7 @@ import '../../data/models.dart';
 import '../../data/providers.dart';
 import '../../widgets/common.dart';
 import '../expenses/expense_row_tile.dart';
+import 'dashboard_stats.dart';
 
 /// 02 — Tableau de bord : dépenses du mois (`expense_stats`), à payer, factures manquantes, dernières dépenses.
 class DashboardScreen extends ConsumerWidget {
@@ -34,6 +35,7 @@ class DashboardScreen extends ConsumerWidget {
         child: RefreshIndicator(
           onRefresh: reload,
           child: ListView(
+            key: const Key('accueil'),
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
             children: [
               Row(
@@ -81,7 +83,35 @@ class DashboardScreen extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    if (s.groups.isNotEmpty) _Categories(groups: s.groups),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _Kpi(
+                            icon: Icons.check_circle_outline_rounded,
+                            color: C.success,
+                            background: C.successSoft,
+                            label: 'Déjà payé',
+                            value: Fmt.euro(s.paidTtc),
+                            onTap: () => context.go('/expenses?status=payee'),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _Kpi(
+                            icon: Icons.receipt_rounded,
+                            color: C.primary,
+                            background: C.primarySoft,
+                            label: 'Facture moyenne',
+                            value: s.count == 0 ? '—' : Fmt.euro(s.totalTtc / s.count),
+                            onTap: () => context.go('/expenses'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const DueSoonPanel(),
+                    TrendPanel(month: month),
+                    TopSuppliersPanel(month: month),
+                    if (s.groups.isNotEmpty) ...[const SizedBox(height: 12), _Categories(groups: s.groups)],
                   ],
                 ),
               ),
