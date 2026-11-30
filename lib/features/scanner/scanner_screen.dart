@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/session.dart';
 import '../../app/theme.dart';
 import '../../core/config.dart';
+import '../../core/mcp_error.dart';
 import '../../core/photos.dart';
 import '../../data/expenses_api.dart';
 import '../../data/models.dart';
@@ -71,7 +72,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
     try {
       for (final g in groupes) {
         try {
-          previews.add(await ref.read(apiProvider).scanInvoice(g));
+          previews.add(await _lire(g));
         } catch (e) {
           await ref.read(sessionProvider.notifier).onError(e);
           echecs++;
@@ -91,10 +92,24 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
     }
   }
 
+  /// Un PDF seul est d'abord lu comme facture électronique (Factur-X, sans IA) ;
+  /// s'il ne porte pas de XML, il est lu comme une photo.
+  Future<ScanPreview> _lire(List<InvoicePage> pages) async {
+    final api = ref.read(apiProvider);
+    if (pages.length == 1 && pages.single.isPdf) {
+      try {
+        return await api.importEInvoice(pages.single);
+      } on McpException catch (e) {
+        if (e.status != 422) rethrow;
+      }
+    }
+    return api.scanInvoice(pages);
+  }
+
   Future<void> _read() async {
     setState(() => _reading = true);
     try {
-      final preview = await ref.read(apiProvider).scanInvoice(List.of(_pages));
+      final preview = await _lire(List.of(_pages));
       if (!mounted) return;
       context.pushReplacement('/review', extra: preview);
     } catch (e) {

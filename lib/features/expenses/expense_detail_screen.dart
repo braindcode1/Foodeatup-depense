@@ -331,14 +331,14 @@ class _Receipt extends ConsumerWidget {
   );
 }
 
-class _Breakdown extends StatelessWidget {
+class _Breakdown extends ConsumerWidget {
   const _Breakdown({required this.e, required this.cats});
 
   final ExpenseDetail e;
   final Map<String, Category> cats;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final by = <String?, double>{};
     for (final i in e.items) {
       final k = i.category ?? e.category;
@@ -362,16 +362,27 @@ class _Breakdown extends StatelessWidget {
               ),
             ),
           const Divider(height: 24),
+          if (e.items.any((i) => i.id != null))
+            const Padding(
+              padding: EdgeInsets.only(bottom: 6),
+              child: Text('Touchez une ligne pour la relier à une fiche ingrédient.', style: TextStyle(fontSize: 12, color: C.muted)),
+            ),
           for (final i in e.items)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 3),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text('${i.name}  ·  ${Fmt.nombre(i.quantity)} × ${Fmt.euro(i.unitPrice)}', style: const TextStyle(fontSize: 12, color: C.muted)),
-                  ),
-                  Text(Fmt.euro(i.totalHt), style: const TextStyle(fontSize: 12)),
-                ],
+            InkWell(
+              onTap: i.id == null ? null : () => relierLigne(context, ref, i),
+              borderRadius: BorderRadius.circular(8),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Row(
+                  children: [
+                    Icon(i.ingredientId != null ? Icons.link_rounded : Icons.add_link_rounded, size: 18, color: i.ingredientId != null ? C.primary : C.muted),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text('${i.name}  ·  ${Fmt.nombre(i.quantity)} × ${Fmt.euro(i.unitPrice)}', style: const TextStyle(fontSize: 12, color: C.muted)),
+                    ),
+                    Text(Fmt.euro(i.totalHt), style: const TextStyle(fontSize: 12)),
+                  ],
+                ),
               ),
             ),
           const SizedBox(height: 8),
@@ -464,4 +475,181 @@ class _PaySheetState extends State<_PaySheet> {
       ),
     ),
   );
+}
+
+/// Choix fait dans la fenêtre de liaison d'une ligne.
+typedef _ChoixFiche = ({int? id, String? name, bool unlink, double? quantity, bool updatePrice});
+
+/// Relier une ligne de facture à une fiche ingrédient : propositions, choix, aperçu, accord, exécution.
+Future<void> relierLigne(BuildContext context, WidgetRef ref, ExpenseItem i) async {
+  final itemId = i.id;
+  if (itemId == null) return;
+  final api = ref.read(apiProvider);
+  final LineLink props;
+  try {
+    props = await api.linkLineToIngredient(itemId);
+  } catch (e) {
+    await ref.read(sessionProvider.notifier).onError(e);
+    if (context.mounted) toast(context, messageOf(e), error: true);
+    return;
+  }
+  if (!context.mounted) return;
+  final choix = await showModalBottomSheet<_ChoixFiche>(
+    context: context,
+    showDragHandle: true,
+    backgroundColor: Colors.white,
+    isScrollControlled: true,
+    builder: (_) => LinkSheet(ligne: i, link: props),
+  );
+  if (choix == null || !context.mounted) return;
+  LineLink? dernier;
+  await runWrite(
+    context,
+    ref,
+    title: choix.unlink ? 'Délier la ligne' : 'Relier à « ${choix.name} »',
+    confirmLabel: choix.unlink ? 'Délier' : 'Relier',
+    call: (c) async {
+      final r = await api.linkLineToIngredient(
+        itemId,
+        ingredientId: choix.id,
+        unlink: choix.unlink,
+        ingredientQuantity: choix.quantity,
+        updatePrice: choix.updatePrice,
+        confirm: c,
+      );
+      dernier = r;
+      return WriteResult(applied: r.applied, message: r.message ?? '');
+    },
+    details: (_) => [
+      const SizedBox(height: 12),
+      KeyValue('Ligne', i.name),
+      if (choix.updatePrice && dernier?.newPrice != null)
+        KeyValue('Prix de la fiche', '${Fmt.euro(dernier?.oldPrice)} → ${Fmt.euro(dernier?.newPrice)} / ${dernier?.priceUnit ?? 'unité'}', bold: true),
+      if (dernier?.priceReason != null)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(dernier!.priceReason!, style: const TextStyle(color: C.warning)),
+        ),
+      if (!choix.unlink && !choix.updatePrice)
+        const Padding(
+          padding: EdgeInsets.only(top: 8),
+          child: Text('Le prix de la fiche ne change pas.', style: TextStyle(color: C.muted)),
+        ),
+    ],
+  );
+}
+
+/// Fenêtre de choix de la fiche ingrédient d'une ligne de facture.
+class LinkSheet extends StatefulWidget {
+  const LinkSheet({super.key, required this.ligne, required this.link});
+
+  final ExpenseItem ligne;
+  final LineLink link;
+
+  @override
+  State<LinkSheet> createState() => _LinkSheetState();
+}
+
+class _LinkSheetState extends State<LinkSheet> {
+  int? _id;
+  bool _prix = false;
+  final _contenance = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _id = widget.link.linkedId ?? (widget.link.suggestions.isNotEmpty ? widget.link.suggestions.first.id : null);
+    if (widget.ligne.ingredientQuantity != null) _contenance.text = Fmt.nombre(widget.ligne.ingredientQuantity!);
+  }
+
+  @override
+  void dispose() {
+    _contenance.dispose();
+    super.dispose();
+  }
+
+  IngredientSuggestion? get _fiche => widget.link.suggestions.where((s) => s.id == _id).firstOrNull;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = widget.link;
+    final fiche = _fiche;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Relier « ${widget.ligne.name} »', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(
+              l.linkedName != null ? 'Reliée aujourd\'hui à « ${l.linkedName} ».' : 'Choisissez la fiche ingrédient achetée sur cette ligne.',
+              style: const TextStyle(color: C.muted),
+            ),
+            const SizedBox(height: 12),
+            if (l.suggestions.isEmpty)
+              const Text('Aucune fiche proche. Créez la fiche ingrédient dans FoodEatUp, puis revenez ici.')
+            else
+              RadioGroup<int>(
+                groupValue: _id,
+                onChanged: (v) => setState(() => _id = v),
+                child: Column(
+                  children: [
+                    for (final s in l.suggestions)
+                      RadioListTile<int>(
+                        value: s.id,
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(s.name),
+                        subtitle: Text(
+                          [
+                            if (s.unit != null) 'en ${s.unit}',
+                            if (s.pricePerUnit != null) '${Fmt.euro(s.pricePerUnit)} / ${s.priceUnit ?? 'unité'}',
+                          ].join(' · '),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            if (fiche != null) ...[
+              const SizedBox(height: 8),
+              TextField(
+                controller: _contenance,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
+                  labelText: 'Contenance (facultatif)',
+                  helperText: 'Combien de ${fiche.unit ?? 'unités'} dans 1 ${widget.ligne.unit ?? 'unité'} de la facture (colis, carton).',
+                ),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _prix,
+                onChanged: (v) => setState(() => _prix = v),
+                title: const Text('Reporter le prix payé sur la fiche'),
+                subtitle: const Text('Le coût des recettes suit ce prix.'),
+              ),
+            ],
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: fiche == null
+                  ? null
+                  : () => Navigator.pop<_ChoixFiche>(context, (
+                      id: fiche.id,
+                      name: fiche.name,
+                      unlink: false,
+                      quantity: double.tryParse(_contenance.text.replaceAll(',', '.').replaceAll(' ', '')),
+                      updatePrice: _prix,
+                    )),
+              child: const Text('Continuer'),
+            ),
+            if (l.linkedId != null)
+              TextButton(
+                onPressed: () => Navigator.pop<_ChoixFiche>(context, (id: null, name: null, unlink: true, quantity: null, updatePrice: false)),
+                child: const Text('Délier la ligne'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }

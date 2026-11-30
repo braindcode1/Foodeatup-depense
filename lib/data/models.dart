@@ -97,6 +97,7 @@ abstract class ExpensePage with _$ExpensePage {
 @Freezed(toJson: false, fromJson: false)
 abstract class ExpenseItem with _$ExpenseItem {
   const factory ExpenseItem({
+    int? id,
     required String name,
     required double quantity,
     String? unit,
@@ -104,12 +105,15 @@ abstract class ExpenseItem with _$ExpenseItem {
     required double taxRate,
     required double totalHt,
     String? category,
+    int? ingredientId,
+    double? ingredientQuantity,
   }) = _ExpenseItem;
 
   factory ExpenseItem.fromJson(Map<String, dynamic> j) {
     final q = toDouble0(j['quantity']);
     final pu = toDouble0(j['unit_price']);
     return ExpenseItem(
+      id: toInt(j['id']),
       name: toStr(j['name']) ?? '',
       quantity: q,
       unit: toStr(j['unit']),
@@ -117,6 +121,8 @@ abstract class ExpenseItem with _$ExpenseItem {
       taxRate: toDouble0(j['tax_rate']),
       totalHt: toDouble(j['total_price'] ?? j['total_ht']) ?? q * pu,
       category: toStr(j['category']),
+      ingredientId: toInt(j['ingredient_id']),
+      ingredientQuantity: toDouble(j['ingredient_quantity']),
     );
   }
 
@@ -499,4 +505,66 @@ class CategorizeResult {
     withoutProposal: toInt(j['sans_proposition']) ?? 0,
     message: toStr(j['message']) ?? '',
   );
+}
+
+/// Fiche ingrédient proposée pour une ligne (`link_expense_line_to_ingredient` sans `ingredient_id`).
+class IngredientSuggestion {
+  const IngredientSuggestion({required this.id, required this.name, this.unit, this.pricePerUnit, this.priceUnit, this.score = 0});
+
+  final int id;
+  final String name;
+  final String? unit;
+  final double? pricePerUnit;
+  final String? priceUnit;
+  final int score;
+
+  factory IngredientSuggestion.fromJson(Map<String, dynamic> j) => IngredientSuggestion(
+    id: toInt(j['ingredient_id']) ?? 0,
+    name: toStr(j['name']) ?? '',
+    unit: toStr(j['unit']),
+    pricePerUnit: toDouble(j['price_per_unit']),
+    priceUnit: toStr(j['price_unit']),
+    score: toInt(j['score']) ?? 0,
+  );
+}
+
+/// Réponse de `link_expense_line_to_ingredient` : propositions, aperçu ou résultat.
+class LineLink {
+  const LineLink({
+    this.suggestions = const [],
+    this.linkedId,
+    this.linkedName,
+    this.oldPrice,
+    this.newPrice,
+    this.priceUnit,
+    this.priceReason,
+    this.applied = false,
+    this.message,
+  });
+
+  final List<IngredientSuggestion> suggestions;
+  final int? linkedId;
+  final String? linkedName;
+  final double? oldPrice;
+  final double? newPrice;
+  final String? priceUnit;
+  final String? priceReason;
+  final bool applied;
+  final String? message;
+
+  factory LineLink.fromJson(Map<String, dynamic> j) {
+    final lie = toMap(j['actuellement_reliee_a']);
+    final prix = toMap(j['prix']);
+    return LineLink(
+      suggestions: toMapList(j['suggestions']).map(IngredientSuggestion.fromJson).toList(),
+      linkedId: toInt(lie['ingredient_id']),
+      linkedName: toStr(lie['name']),
+      oldPrice: toDouble(prix['ancien']),
+      newPrice: toDouble(prix['nouveau']),
+      priceUnit: toStr(prix['par']),
+      priceReason: toStr(prix['motif']),
+      applied: j['applied'] == true,
+      message: toStr(j['message']),
+    );
+  }
 }

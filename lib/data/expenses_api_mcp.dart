@@ -95,6 +95,28 @@ class ExpensesApiMcp implements ExpensesApi {
       WriteResult.fromJson(await _call('save_scanned_expense', {...corrections, 'scan_id': scanId, if (confirm) 'confirm': true}));
 
   @override
+  Future<ScanPreview> importEInvoice(InvoicePage file) async =>
+      ScanPreview.fromJson(await _call('import_e_invoice', {file.isPdf ? 'pdf_base64' : 'xml_base64': base64Encode(file.bytes)}));
+
+  @override
+  Future<LineLink> linkLineToIngredient(
+    int itemId, {
+    int? ingredientId,
+    bool unlink = false,
+    double? ingredientQuantity,
+    bool updatePrice = false,
+    bool confirm = false,
+  }) async => LineLink.fromJson(
+    await _call('link_expense_line_to_ingredient', {
+      'expense_item_id': itemId,
+      if (unlink) 'ingredient_id': null else 'ingredient_id': ?ingredientId,
+      'ingredient_quantity': ?ingredientQuantity,
+      if (updatePrice) 'update_price': true,
+      if (confirm) 'confirm': true,
+    }),
+  );
+
+  @override
   Future<List<Supplier>> listSuppliers({String? name}) async {
     final r = await _call('list_suppliers', {if (name != null && name.isNotEmpty) 'name': name});
     final list = r['data'];

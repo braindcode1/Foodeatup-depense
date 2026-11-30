@@ -864,7 +864,7 @@ as String?,
 /// @nodoc
 mixin _$ExpenseItem {
 
- String get name; double get quantity; String? get unit; double get unitPrice; double get taxRate; double get totalHt; String? get category;
+ int? get id; String get name; double get quantity; String? get unit; double get unitPrice; double get taxRate; double get totalHt; String? get category; int? get ingredientId; double? get ingredientQuantity;
 /// Create a copy of ExpenseItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -876,20 +876,20 @@ $ExpenseItemCopyWith<ExpenseItem> get copyWith => _$ExpenseItemCopyWithImpl<Expe
 @override
 bool operator ==(Object other) {
   final _this = this as ExpenseItem;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ExpenseItem&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity)&&(identical(other.unit, _this.unit) || other.unit == _this.unit)&&(identical(other.unitPrice, _this.unitPrice) || other.unitPrice == _this.unitPrice)&&(identical(other.taxRate, _this.taxRate) || other.taxRate == _this.taxRate)&&(identical(other.totalHt, _this.totalHt) || other.totalHt == _this.totalHt)&&(identical(other.category, _this.category) || other.category == _this.category));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ExpenseItem&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity)&&(identical(other.unit, _this.unit) || other.unit == _this.unit)&&(identical(other.unitPrice, _this.unitPrice) || other.unitPrice == _this.unitPrice)&&(identical(other.taxRate, _this.taxRate) || other.taxRate == _this.taxRate)&&(identical(other.totalHt, _this.totalHt) || other.totalHt == _this.totalHt)&&(identical(other.category, _this.category) || other.category == _this.category)&&(identical(other.ingredientId, _this.ingredientId) || other.ingredientId == _this.ingredientId)&&(identical(other.ingredientQuantity, _this.ingredientQuantity) || other.ingredientQuantity == _this.ingredientQuantity));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ExpenseItem;
-  return Object.hash(runtimeType,_this.name,_this.quantity,_this.unit,_this.unitPrice,_this.taxRate,_this.totalHt,_this.category);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.quantity,_this.unit,_this.unitPrice,_this.taxRate,_this.totalHt,_this.category,_this.ingredientId,_this.ingredientQuantity);
 }
 
 @override
 String toString() {
   final _this = this as ExpenseItem;
-  return 'ExpenseItem(name: ${_this.name}, quantity: ${_this.quantity}, unit: ${_this.unit}, unitPrice: ${_this.unitPrice}, taxRate: ${_this.taxRate}, totalHt: ${_this.totalHt}, category: ${_this.category})';
+  return 'ExpenseItem(id: ${_this.id}, name: ${_this.name}, quantity: ${_this.quantity}, unit: ${_this.unit}, unitPrice: ${_this.unitPrice}, taxRate: ${_this.taxRate}, totalHt: ${_this.totalHt}, category: ${_this.category}, ingredientId: ${_this.ingredientId}, ingredientQuantity: ${_this.ingredientQuantity})';
 }
 
 
@@ -900,7 +900,7 @@ abstract mixin class $ExpenseItemCopyWith<$Res>  {
   factory $ExpenseItemCopyWith(ExpenseItem value, $Res Function(ExpenseItem) _then) = _$ExpenseItemCopyWithImpl;
 @useResult
 $Res call({
- String name, double quantity, String? unit, double unitPrice, double taxRate, double totalHt, String? category
+ int? id, String name, double quantity, String? unit, double unitPrice, double taxRate, double totalHt, String? category, int? ingredientId, double? ingredientQuantity
 });
 
 
@@ -917,16 +917,19 @@ class _$ExpenseItemCopyWithImpl<$Res>
 
 /// Create a copy of ExpenseItem
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? quantity = null,Object? unit = freezed,Object? unitPrice = null,Object? taxRate = null,Object? totalHt = null,Object? category = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = freezed,Object? name = null,Object? quantity = null,Object? unit = freezed,Object? unitPrice = null,Object? taxRate = null,Object? totalHt = null,Object? category = freezed,Object? ingredientId = freezed,Object? ingredientQuantity = freezed,}) {
   return _then(ExpenseItem(
-name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
 as double,unit: freezed == unit ? _self.unit : unit // ignore: cast_nullable_to_non_nullable
 as String?,unitPrice: null == unitPrice ? _self.unitPrice : unitPrice // ignore: cast_nullable_to_non_nullable
 as double,taxRate: null == taxRate ? _self.taxRate : taxRate // ignore: cast_nullable_to_non_nullable
 as double,totalHt: null == totalHt ? _self.totalHt : totalHt // ignore: cast_nullable_to_non_nullable
 as double,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,ingredientId: freezed == ingredientId ? _self.ingredientId : ingredientId // ignore: cast_nullable_to_non_nullable
+as int?,ingredientQuantity: freezed == ingredientQuantity ? _self.ingredientQuantity : ingredientQuantity // ignore: cast_nullable_to_non_nullable
+as double?,
   ));
 }
 
@@ -1011,10 +1014,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  double quantity,  String? unit,  double unitPrice,  double taxRate,  double totalHt,  String? category)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int? id,  String name,  double quantity,  String? unit,  double unitPrice,  double taxRate,  double totalHt,  String? category,  int? ingredientId,  double? ingredientQuantity)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ExpenseItem() when $default != null:
-return $default(_that.name,_that.quantity,_that.unit,_that.unitPrice,_that.taxRate,_that.totalHt,_that.category);case _:
+return $default(_that.id,_that.name,_that.quantity,_that.unit,_that.unitPrice,_that.taxRate,_that.totalHt,_that.category,_that.ingredientId,_that.ingredientQuantity);case _:
   return orElse();
 
 }
@@ -1032,10 +1035,10 @@ return $default(_that.name,_that.quantity,_that.unit,_that.unitPrice,_that.taxRa
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  double quantity,  String? unit,  double unitPrice,  double taxRate,  double totalHt,  String? category)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int? id,  String name,  double quantity,  String? unit,  double unitPrice,  double taxRate,  double totalHt,  String? category,  int? ingredientId,  double? ingredientQuantity)  $default,) {final _that = this;
 switch (_that) {
 case _ExpenseItem():
-return $default(_that.name,_that.quantity,_that.unit,_that.unitPrice,_that.taxRate,_that.totalHt,_that.category);case _:
+return $default(_that.id,_that.name,_that.quantity,_that.unit,_that.unitPrice,_that.taxRate,_that.totalHt,_that.category,_that.ingredientId,_that.ingredientQuantity);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1052,10 +1055,10 @@ return $default(_that.name,_that.quantity,_that.unit,_that.unitPrice,_that.taxRa
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  double quantity,  String? unit,  double unitPrice,  double taxRate,  double totalHt,  String? category)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int? id,  String name,  double quantity,  String? unit,  double unitPrice,  double taxRate,  double totalHt,  String? category,  int? ingredientId,  double? ingredientQuantity)?  $default,) {final _that = this;
 switch (_that) {
 case _ExpenseItem() when $default != null:
-return $default(_that.name,_that.quantity,_that.unit,_that.unitPrice,_that.taxRate,_that.totalHt,_that.category);case _:
+return $default(_that.id,_that.name,_that.quantity,_that.unit,_that.unitPrice,_that.taxRate,_that.totalHt,_that.category,_that.ingredientId,_that.ingredientQuantity);case _:
   return null;
 
 }
@@ -1067,9 +1070,10 @@ return $default(_that.name,_that.quantity,_that.unit,_that.unitPrice,_that.taxRa
 
 
 class _ExpenseItem extends ExpenseItem {
-  const _ExpenseItem({required this.name, required this.quantity, this.unit, required this.unitPrice, required this.taxRate, required this.totalHt, this.category}): super._();
+  const _ExpenseItem({this.id, required this.name, required this.quantity, this.unit, required this.unitPrice, required this.taxRate, required this.totalHt, this.category, this.ingredientId, this.ingredientQuantity}): super._();
   
 
+@override final  int? id;
 @override final  String name;
 @override final  double quantity;
 @override final  String? unit;
@@ -1077,6 +1081,8 @@ class _ExpenseItem extends ExpenseItem {
 @override final  double taxRate;
 @override final  double totalHt;
 @override final  String? category;
+@override final  int? ingredientId;
+@override final  double? ingredientQuantity;
 
 /// Create a copy of ExpenseItem
 /// with the given fields replaced by the non-null parameter values.
@@ -1088,18 +1094,18 @@ _$ExpenseItemCopyWith<_ExpenseItem> get copyWith => __$ExpenseItemCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ExpenseItem&&(identical(other.name, name) || other.name == name)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.unit, unit) || other.unit == unit)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice)&&(identical(other.taxRate, taxRate) || other.taxRate == taxRate)&&(identical(other.totalHt, totalHt) || other.totalHt == totalHt)&&(identical(other.category, category) || other.category == category));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ExpenseItem&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.unit, unit) || other.unit == unit)&&(identical(other.unitPrice, unitPrice) || other.unitPrice == unitPrice)&&(identical(other.taxRate, taxRate) || other.taxRate == taxRate)&&(identical(other.totalHt, totalHt) || other.totalHt == totalHt)&&(identical(other.category, category) || other.category == category)&&(identical(other.ingredientId, ingredientId) || other.ingredientId == ingredientId)&&(identical(other.ingredientQuantity, ingredientQuantity) || other.ingredientQuantity == ingredientQuantity));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,name,quantity,unit,unitPrice,taxRate,totalHt,category);
+    return Object.hash(runtimeType,id,name,quantity,unit,unitPrice,taxRate,totalHt,category,ingredientId,ingredientQuantity);
 }
 
 @override
 String toString() {
-    return 'ExpenseItem(name: $name, quantity: $quantity, unit: $unit, unitPrice: $unitPrice, taxRate: $taxRate, totalHt: $totalHt, category: $category)';
+    return 'ExpenseItem(id: $id, name: $name, quantity: $quantity, unit: $unit, unitPrice: $unitPrice, taxRate: $taxRate, totalHt: $totalHt, category: $category, ingredientId: $ingredientId, ingredientQuantity: $ingredientQuantity)';
 }
 
 
@@ -1110,7 +1116,7 @@ abstract mixin class _$ExpenseItemCopyWith<$Res> implements $ExpenseItemCopyWith
   factory _$ExpenseItemCopyWith(_ExpenseItem value, $Res Function(_ExpenseItem) _then) = __$ExpenseItemCopyWithImpl;
 @override @useResult
 $Res call({
- String name, double quantity, String? unit, double unitPrice, double taxRate, double totalHt, String? category
+ int? id, String name, double quantity, String? unit, double unitPrice, double taxRate, double totalHt, String? category, int? ingredientId, double? ingredientQuantity
 });
 
 
@@ -1127,16 +1133,19 @@ class __$ExpenseItemCopyWithImpl<$Res>
 
 /// Create a copy of ExpenseItem
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? quantity = null,Object? unit = freezed,Object? unitPrice = null,Object? taxRate = null,Object? totalHt = null,Object? category = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = freezed,Object? name = null,Object? quantity = null,Object? unit = freezed,Object? unitPrice = null,Object? taxRate = null,Object? totalHt = null,Object? category = freezed,Object? ingredientId = freezed,Object? ingredientQuantity = freezed,}) {
   return _then(_ExpenseItem(
-name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int?,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,quantity: null == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
 as double,unit: freezed == unit ? _self.unit : unit // ignore: cast_nullable_to_non_nullable
 as String?,unitPrice: null == unitPrice ? _self.unitPrice : unitPrice // ignore: cast_nullable_to_non_nullable
 as double,taxRate: null == taxRate ? _self.taxRate : taxRate // ignore: cast_nullable_to_non_nullable
 as double,totalHt: null == totalHt ? _self.totalHt : totalHt // ignore: cast_nullable_to_non_nullable
 as double,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,ingredientId: freezed == ingredientId ? _self.ingredientId : ingredientId // ignore: cast_nullable_to_non_nullable
+as int?,ingredientQuantity: freezed == ingredientQuantity ? _self.ingredientQuantity : ingredientQuantity // ignore: cast_nullable_to_non_nullable
+as double?,
   ));
 }
 

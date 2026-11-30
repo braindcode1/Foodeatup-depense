@@ -88,7 +88,7 @@ class ExpensesApiDemo implements ExpensesApi {
         tax: _r(tva),
         total: _r(ht + tva),
         paymentMethod: pm,
-        items: items,
+        items: _ids(id, items),
       );
     }
 
@@ -383,6 +383,88 @@ class ExpensesApiDemo implements ExpensesApi {
     return Future.delayed(const Duration(milliseconds: 900), () => p);
   }
 
+  /// Identifiant de ligne de la démo : dépense × 100 + rang.
+  static List<ExpenseItem> _ids(int expenseId, List<ExpenseItem> items) => [for (var i = 0; i < items.length; i++) items[i].copyWith(id: expenseId * 100 + i)];
+
+  static const _fiches = [
+    IngredientSuggestion(id: 1, name: 'Tomate', unit: 'kg', pricePerUnit: 2.2, priceUnit: 'kg'),
+    IngredientSuggestion(id: 2, name: 'Farine T55', unit: 'kg', pricePerUnit: 0.85, priceUnit: 'kg'),
+    IngredientSuggestion(id: 3, name: 'Courgette', unit: 'kg', pricePerUnit: 1.9, priceUnit: 'kg'),
+    IngredientSuggestion(id: 4, name: 'Herbes fraîches', unit: 'botte', pricePerUnit: 1.4, priceUnit: 'unité'),
+  ];
+
+  @override
+  Future<LineLink> linkLineToIngredient(
+    int itemId, {
+    int? ingredientId,
+    bool unlink = false,
+    double? ingredientQuantity,
+    bool updatePrice = false,
+    bool confirm = false,
+  }) {
+    final e = _find(itemId ~/ 100);
+    final idx = e.items.indexWhere((i) => i.id == itemId);
+    if (idx < 0) throw McpException('Ligne de dépense introuvable dans ce restaurant.', status: 404);
+    final ligne = e.items[idx];
+    final actuelle = _fiches.where((f) => f.id == ligne.ingredientId).firstOrNull;
+    if (ingredientId == null && !unlink) {
+      final mot = ligne.name.toLowerCase().split(' ').first.replaceAll(RegExp(r's$'), '');
+      final proches = _fiches.where((f) => f.name.toLowerCase().contains(mot) || mot.contains(f.name.toLowerCase().split(' ').first)).toList();
+      return _wait(
+        LineLink(suggestions: proches.isEmpty ? _fiches : proches, linkedId: actuelle?.id, linkedName: actuelle?.name, message: 'Choisissez la fiche.'),
+      );
+    }
+    final fiche = unlink
+        ? null
+        : _fiches.firstWhere((f) => f.id == ingredientId, orElse: () => throw McpException('Fiche ingrédient introuvable dans ce restaurant.', status: 404));
+    double? prix;
+    String? motif;
+    if (fiche != null) {
+      final memeUnite = (ligne.unit ?? '').toLowerCase() == (fiche.unit ?? '').toLowerCase();
+      if (ingredientQuantity != null && ingredientQuantity > 0) {
+        prix = ligne.unitPrice / ingredientQuantity;
+      } else if (memeUnite) {
+        prix = ligne.unitPrice;
+      } else {
+        motif = 'Indiquez combien de ${fiche.unit ?? 'unités'} contient 1 ${ligne.unit ?? 'unité'}.';
+      }
+    }
+    if (updatePrice && fiche != null && prix == null) throw McpException(motif ?? 'Prix impossible à calculer.', status: 422);
+    if (!confirm) {
+      return _wait(
+        LineLink(
+          linkedId: actuelle?.id,
+          linkedName: actuelle?.name,
+          oldPrice: fiche?.pricePerUnit,
+          newPrice: prix,
+          priceUnit: fiche?.priceUnit,
+          priceReason: motif,
+          message: 'Aperçu.',
+        ),
+      );
+    }
+    final items = [...e.items];
+    items[idx] = ligne.copyWith(ingredientId: fiche?.id, ingredientQuantity: ingredientQuantity);
+    _replace(e.copyWith(items: items));
+    return _wait(
+      LineLink(
+        applied: true,
+        linkedId: fiche?.id,
+        linkedName: fiche?.name,
+        oldPrice: fiche?.pricePerUnit,
+        newPrice: prix,
+        priceUnit: fiche?.priceUnit,
+        message: fiche == null ? 'Ligne déliée.' : 'Ligne reliée à « ${fiche.name} »${updatePrice ? ', prix de la fiche mis à jour' : ''}.',
+      ),
+    );
+  }
+
+  @override
+  Future<ScanPreview> importEInvoice(InvoicePage file) {
+    if (file.isPdf) throw McpException('Ce PDF ne contient pas de facture électronique : il sera lu comme une photo.', status: 422);
+    return scanInvoice([file]);
+  }
+
   @override
   Future<WriteResult> saveScanned(String scanId, Map<String, dynamic> c, {bool confirm = false}) {
     final p = _scans[scanId];
@@ -411,7 +493,7 @@ class ExpensesApiDemo implements ExpensesApi {
         subtotal: _r(ht),
         tax: _r(tva),
         total: _r(ht + tva),
-        items: items,
+        items: _ids(id, items),
       ),
     );
     _scans.remove(scanId);

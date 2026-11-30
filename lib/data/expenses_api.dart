@@ -64,6 +64,21 @@ abstract class ExpensesApi {
   Future<ScanPreview> scanInvoice(List<InvoicePage> pages);
   Future<WriteResult> saveScanned(String scanId, Map<String, dynamic> corrections, {bool confirm = false});
 
+  /// Facture électronique (Factur-X, XML CII ou UBL) lue sans IA. Rend le même aperçu que [scanInvoice].
+  /// Lève une erreur 422 quand le PDF ne porte pas de XML : l'appelant repasse alors par [scanInvoice].
+  Future<ScanPreview> importEInvoice(InvoicePage file);
+
+  /// Relier une ligne de facture à une fiche ingrédient. Sans [ingredientId] (et [unlink] faux) : propositions.
+  /// Sans [confirm] : aperçu. [updatePrice] reporte le prix payé sur la fiche.
+  Future<LineLink> linkLineToIngredient(
+    int itemId, {
+    int? ingredientId,
+    bool unlink = false,
+    double? ingredientQuantity,
+    bool updatePrice = false,
+    bool confirm = false,
+  });
+
   Future<List<Supplier>> listSuppliers({String? name});
   Future<Supplier> getSupplier(int id);
   Future<List<SupplierProduct>> supplierProducts(int id);
