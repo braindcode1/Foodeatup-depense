@@ -3,7 +3,7 @@ class AppConfig {
   AppConfig._();
 
   static const appName = 'FoodEatUp Dépense';
-  static const version = '1.0.0';
+  static const version = '1.1.0';
 
   /// Adresse du serveur FoodEatUp (modifiable à la compilation pour un serveur de test).
   static const baseUrl = String.fromEnvironment('FOODEATUP_URL', defaultValue: 'https://foodeatup.com');
