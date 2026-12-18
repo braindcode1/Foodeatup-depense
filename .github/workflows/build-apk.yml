@@ -88,3 +88,15 @@ jobs:
           gh release create app-latest dist/* --prerelease --target "$GITHUB_SHA" \
             --title "FoodEatUp Dépense (dernière version de test)" \
             --notes "Construit depuis ${GITHUB_SHA::7}. APK de test : installation manuelle. Empreinte SHA-256 dans foodeatup-depense.apk.sha256."
+
+      # Visuels de la fiche Google Play en assets de app-latest : le dépôt est privé,
+      # ReleaseSync (MCP Play Store) les lit là.
+      - name: Visuels Google Play en assets de app-latest
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/play
+          cp "play/icone-512.png" /tmp/play/play-icon.png
+          gh release upload app-latest /tmp/play/* --clobber
