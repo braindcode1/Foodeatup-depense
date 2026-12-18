@@ -34,6 +34,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/intro/
     - assets/images/
   fonts:
     - family: Poppins
